@@ -22,7 +22,7 @@ typedef struct list{
 
 // struct del grafo
 typedef struct graph{
-  int *v;  // array di valori dei vertici
+  int *V;  // array di valori dei vertici
   int *V_visitato; // array di vertici visitati
   list_t **adj_list; // array di puntatori a liste di adj
   int n_nodes; // numero dei nodi
@@ -76,17 +76,20 @@ adj_list    [ ptr]   [ ptr]   [ ptr]
 
 // creazione di un nodo
 node_t* node_new(int v){
-  node_t* node = new node();
+  node_t* node = new node_t;
   node->val = v;
   node->next = nullptr;
   return node;
 };
 
-void node_delete(){
+void node_delete(node_t *n){
   // todo
   // sto pensando come dover eliminare un nodo
   // probabile che questa funzioni venga passata come funzione
   // ausiliaria per una funzione della gestione delle liste
+  // l'unica responsabilità di questa funzione è deallocare il nodo
+  delete n;
+  
 };
 
 // FUNZIONI DI GESTIONE DELLE LISTE
@@ -95,6 +98,18 @@ list_t* list_new(){
   list_t* list = new list_t;
   list->head = nullptr;
   return list;
+};
+
+void list_insert_front(list_t *l, int v){
+
+    // Creazione del nuovo nodo
+    node_t *n = node_new(v);
+
+    // Collego il nuovo nodo alla precedente testa
+    n->next = l->head;
+
+    // Aggiorno la testa della lista
+    l->head = n;
 };
 
 // Funzione ausiliaria ricorsiva per la stampa dei nodi
@@ -111,7 +126,7 @@ void list_print_recursive(node_t *current) {
 
     // Passo ricorsivo: visita del nodo successivo
     list_print_recursive(current->next);
-}
+};
 
 
 // Funzione per la stampa della lista
@@ -119,11 +134,97 @@ void list_print(list_t *l) {
 
     // Avvio della ricorsione dalla testa della lista
     list_print_recursive(l->head);
-}
+};
 
-void list_delete(list_t *l){
+void list_delete_rec(node_t *c){
   // possibile implementazione ricorsiva
   // se la lista non è vuota
   // allora richiamo ricorsivamente node_delete()
   // fino a che l->head == nullptr
-}:
+  if(c == nullptr){ return;}
+  list_delete_rec(c->next);
+  node_delete(c);
+}
+
+void list_delete(list_t *l){
+  list_delete_rec(l->head);
+  delete l;
+}
+
+// FUNZIONI DI GESTIONE DEL GRAFO
+
+graph_t* graph_new(int n){
+  // puntatore alla struttura dati del grafo
+  graph_t *g = new graph_t;
+  
+
+  // allocare la memoria per V,V.visited e adj_list
+  g->n_nodes = n;
+  g->V = new int[n];
+  g->V_visitato = new int[n];
+  g->adj_list = new list_t*[n];
+
+  // inizializzo con valori random i vertici
+  for(int i = 0; i < n ;i++){
+    // inizializzo lo stato di visita a 0
+    g->V_visitato[i] = 0;
+    g->V[i] = 10 * i;
+    g->adj_list[i] = list_new(); 
+  }
+  return g;
+}
+
+// funzione di inserimento di un arco tra vertice sorgente e vertice destinazioen
+// Precondizioni:
+// 0 <= source < g->n_nodes
+// 0 <= dest   < g->n_nodes
+void graph_insert_edge(graph_t *g, int source, int dest){
+  // nessun controllo sugli indici
+  // si presume che si conosca l'indicizzazione del grafo
+  list_insert_front(g->adj_list[source],dest);
+}
+
+// funzione di eliminazione di un grafo
+void graph_delete(graph_t *g){
+  int n = g->n_nodes;
+  for(int i = 0; i < n; i++){
+    list_delete(g->adj_list[i]);
+    };
+  // deallocazione degli array dinamici
+  delete[] g->adj_list;
+  delete[] g->V;
+  delete[] g->V_visitato;
+
+  // deallocazione del grafo
+  delete g;
+}
+
+int main(){
+  // Creazione del grafo con 7 vertici
+  graph_t *g = graph_new(7);
+
+  // Inserimento degli archi come nel codice del professore
+  for(int i = 0; i < g->n_nodes; i++){
+    for(int j = 0; j < g->n_nodes; j++){
+      if(j == (i + 1) % g->n_nodes){
+	graph_insert_edge(g, i, j);
+      }
+    }
+  }
+  graph_insert_edge(g,2,0); // inserimento manuale di un arco
+
+  // Stampa dei vertici e delle rispettive liste di adiacenza
+  for(int i = 0; i < g->n_nodes; i++){
+    cout << "Vertice " << i
+	 << " (valore: " << g->V[i] << "): ";
+
+    list_print(g->adj_list[i]);
+  }
+
+  // Deallocazione del grafo
+  graph_delete(g);
+  g = nullptr;
+
+  return 0;
+}
+
