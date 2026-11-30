@@ -1,9 +1,28 @@
 #include <iostream>
+#include <fstream>
+#include <cstdio>
 
 using namespace std;
 
 // Gruppo di lavoro: Luca Chierchia e Fulvio Angelo Perrone
 // Consegna 3
+
+// variabili globali
+int ct_swap = 0;
+int ct_cmp = 0;
+int ct_op = 0; /// operazioni per la ricerca
+
+int max_dim = 0;
+int ntests = 1;
+int ndiv = 1;
+int details = 0;
+int graph = 0;
+
+/// file di output per grafo
+ofstream output_graph;
+int n_operazione = 0; /// contatore di operazioni per visualizzare i vari step
+
+int ct_visit = 0; // contatore durante visita
 
 // DEFINIZIONI DELLE STRUTTURE DATI
 
@@ -199,32 +218,121 @@ void graph_delete(graph_t *g){
   delete g;
 }
 
-int main(){
-  // Creazione del grafo con 7 vertici
-  graph_t *g = graph_new(7);
+// FUNZIONI DI STAMPA
+// modifiche alla funzione per adattare la struttura incapsulata del grafo
+void node_print(graph_t *g,int n) {
+  
 
-  // Inserimento degli archi come nel codice del professore
-  for(int i = 0; i < g->n_nodes; i++){
-    for(int j = 0; j < g->n_nodes; j++){
-      if(j == (i + 1) % g->n_nodes){
-	graph_insert_edge(g, i, j);
-      }
+    output_graph << "node_" << n << "_" << n_operazione << endl;
+    output_graph << "[ shape = oval; ";
+    if (g->V_visitato[n] == 1)
+        output_graph << "fillcolor = \"#ff0000\"; style=filled; ";
+    if (g->V_visitato[n] == 2)
+        output_graph << "fillcolor = \"#555555\"; style=filled; ";
+    output_graph << "label = "
+                 << "\"Idx: " << n << ", val: " << g->V[n] << "\" ];\n";
+
+    node_t *elem = g->adj_list[n]->head;
+    while (elem != NULL) { /// disegno arco
+        output_graph << "node_" << n << "_" << n_operazione << " -> ";
+        output_graph << "node_" << elem->val << "_" << n_operazione << " [  color=gray ]\n";
+        elem = elem->next;
     }
-  }
-  graph_insert_edge(g,2,0); // inserimento manuale di un arco
+}
 
-  // Stampa dei vertici e delle rispettive liste di adiacenza
-  for(int i = 0; i < g->n_nodes; i++){
-    cout << "Vertice " << i
-	 << " (valore: " << g->V[i] << "): ";
+void graph_print(graph_t *g) {
+    for (int i = 0; i <g-> n_nodes; i++)
+      node_print(g,i);
+    n_operazione++;
+}
 
-    list_print(g->adj_list[i]);
-  }
+// funzione parse
+int parse_cmd(int argc, char **argv){
 
-  // Deallocazione del grafo
-  graph_delete(g);
-  g = nullptr;
+    int ok_parse = 0;
 
-  return 0;
+    for(int i = 1; i < argc; i++){
+        if(argv[i][1] == 'v'){
+            details = 1;
+            ok_parse = 1;
+        }
+
+        if(argv[i][1] == 'g'){
+            graph = 1;
+            ok_parse = 1;
+        }
+    }
+
+    if(argc > 1 && !ok_parse){
+        printf("Usage: %s [Options]\n", argv[0]);
+        printf("Options:\n");
+        printf("  -verbose: Abilita stampe durante l'esecuzione\n");
+        printf("  -graph: creazione file dot del grafo\n");
+        return 1;
+    }
+
+    return 0;
+}
+
+// FUNZIONE DFS
+
+int DFS(graph_t *g, int n){
+
+    if(g->V_visitato[n] == 1)
+        return 1;
+
+    if(g->V_visitato[n] == 2)
+        return 0;
+
+    g->V_visitato[n] = 1;
+
+    int ret = 0;
+
+    node_t *elem = g->adj_list[n]->head;
+
+    while(elem != nullptr){
+
+        ret += DFS(g, elem->val);
+
+        elem = elem->next;
+    }
+
+    g->V_visitato[n] = 2;
+
+    return ret;
+}
+
+// Funzione DFS per cammini 
+
+
+ int main(int argc, char **argv){
+
+    if(parse_cmd(argc, argv))
+        return 1;
+
+    graph_t *g = graph_new(3);
+
+    graph_insert_edge(g, 0, 1);
+    graph_insert_edge(g, 1, 2);
+    graph_insert_edge(g, 2, 0);
+    graph_insert_edge(g, 2, 1);
+
+    if(graph){
+        output_graph.open("graph.dot");
+
+        output_graph << "digraph G {\n";
+        graph_print(g);
+        output_graph << "}\n";
+
+        output_graph.close();
+    }
+     // Avvio della DFS dal vertice 0
+    int ret = DFS(g, 0);
+
+    cout << "Archi all'indietro: " << ret << endl;
+    graph_delete(g);
+
+    return 0;
+
 }
 
