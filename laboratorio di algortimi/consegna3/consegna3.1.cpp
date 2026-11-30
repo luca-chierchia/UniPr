@@ -286,26 +286,68 @@ int DFS(graph_t *g, int n){
 
     g->V_visitato[n] = 1;
 
-    int ret = 0;
+    // contatore degli archi d'albero all'indietro
+    int back_edges = 0;
 
     node_t *elem = g->adj_list[n]->head;
 
     while(elem != nullptr){
 
-        ret += DFS(g, elem->val);
+        back_edges += DFS(g, elem->val);
 
         elem = elem->next;
     }
 
     g->V_visitato[n] = 2;
-
-    return ret;
+    
+    // ritorniamo il valore 
+    return back_edges;
 }
 
-// Funzione DFS per cammini 
+// Funzione DFS per cammini che contengono la sequenza
 
+bool DFS_sequence(graph_t *g,int n, int *seq, int l, int pos){
+  // caso base, in cui val vertice != val sequenza
+  if(g->V[n] != seq[pos])
+    return false;
+      
+  // caso base, tutti i valori corrispondono
+  if(pos == l-1)
+    return true;
 
- int main(int argc, char **argv){
+  // elem è il nodo di accesso alla lista di adiacenze
+  node_t *elem = g->adj_list[n]->head;
+
+  // iteriamo fino su tutta la lista di adiancenze
+  while(elem != nullptr){
+    //
+    if(DFS_sequence(g,elem->val,seq,l,pos +1))
+      return true;
+    // esploriamo il prossimo vertice adiacente
+    elem = elem->next;
+  }
+  return false;
+}
+
+// funzione per la ricerca dei vertici 
+bool DFS_search_sequence(graph_t *g, int *seq, int l){
+
+  //controllo sulla lunghezza
+  if(l <= 0)
+    return false;
+
+  // ciclo per trovare i vertici adatti al primo elemento della sequenza
+  for(int i = 0; i < g->n_nodes; i++){
+    if(g->V[i] == seq[0])
+      if( DFS_sequence(g,i,seq,l,0))
+	return true;
+  }
+  return false;
+}
+
+// NOTA IMPORTANTE: i valori del grafo vengono moltiplicati x10
+// es {0,10,20,30,40,...}
+int main(int argc, char **argv){
 
     if(parse_cmd(argc, argv))
         return 1;
@@ -319,20 +361,33 @@ int DFS(graph_t *g, int n){
 
     if(graph){
         output_graph.open("graph.dot");
-
         output_graph << "digraph G {\n";
         graph_print(g);
         output_graph << "}\n";
-
         output_graph.close();
     }
-     // Avvio della DFS dal vertice 0
-    int ret = DFS(g, 0);
 
-    cout << "Archi all'indietro: " << ret << endl;
+    int seq1[] = {0, 10, 20};
+    int seq2[] = {1, 2, 4};
+    int seq3[] = {10, 20, 0};
+    int seq4[] = {0, 20};
+    int seq5[] = {20};
+    int seq6[] = {0, 10, 20, 0, 10};
+
+    cout << boolalpha;
+
+    cout << "Test 1: " << DFS_search_sequence(g, seq1, 3) << endl;
+    cout << "Test 2: " << DFS_search_sequence(g, seq2, 3) << endl;
+    cout << "Test 3: " << DFS_search_sequence(g, seq3, 3) << endl;
+    cout << "Test 4: " << DFS_search_sequence(g, seq4, 2) << endl;
+    cout << "Test 5: " << DFS_search_sequence(g, seq5, 1) << endl;
+    cout << "Test 6: " << DFS_search_sequence(g, seq6, 5) << endl;
+    cout << "Test 7: " << DFS_search_sequence(g, nullptr, 0) << endl;
+
     graph_delete(g);
 
     return 0;
+
 
 }
 
