@@ -1,0 +1,849 @@
+CONFRONTO STRUTTURALE (Needleman-Wunsch su token)
+Versione 1: consegna1-loader.cpp (183 righe, 709 token)
+Versione 2: consegna1.cpp (386 righe, 2037 token)
+Punteggio di allineamento: -1680
+Token uguali: 577 | rinominati/modificati: 78 | sostituiti da token di altro tipo: 0 | cancellati: 54 | inseriti: 1382
+Somiglianza (token uguali / token della versione piu' lunga): 28.3%
+
+LISTA DELLE AZIONI (solo le differenze)
+  '-' cancellato dalla versione 1, '+' inserito nella versione 2, '~' rinominato/modificato, '!' sostituito con token di altro tipo
+
+@@ v1: dopo r.0  |  v2: r.1-35 @@
+  + r.1-35: // consegna1.cpp // Gruppo di lavoro: Fulvio Angelo Perrone, Luca Chierchia // ...
+
+@@ v1: r.10-18  |  v2: dopo r.44 @@
+  - r.10-18: // compilazione: g++ consegna1-loader.c // ...
+
+@@ v1: dopo r.36  |  v2: r.63-161 @@
+  + r.63-161: } // --------------------------------------------------------------------------- ...
+
+@@ v1: dopo r.37  |  v2: r.164-165 @@
+  + r.164-165: // fondo: insertion sort di sicurezza, ogni lettura di array e' contata static
+
+@@ v1: r.39  |  v2: r.165 @@
+  ~ r.39 --> r.165: swap  -->  fallback_sort
+
+@@ v1: r.39  |  v2: r.165 @@
+  ~ r.39 --> r.165: &  -->  *
+  + r.165: src , int
+  ~ r.39 --> r.165: a  -->  m
+
+@@ v1: r.39  |  v2: r.165 @@
+  ~ r.39 --> r.165: & b  -->  * out
+
+@@ v1: dopo r.39  |  v2: r.166 @@
+  + r.166: for (
+
+@@ v1: r.40  |  v2: r.166 @@
+  ~ r.40 --> r.166: tmp  -->  i
+
+@@ v1: r.40  |  v2: r.166 @@
+  + r.166: 0 ; i <
+  ~ r.40 --> r.166: a  -->  m
+
+@@ v1: r.41  |  v2: r.166-168 @@
+  ~ r.41 --> r.166: a  -->  i
+  + r.166-168: ++ ) { ct_read ++ ; int key
+
+@@ v1: r.41  |  v2: r.168 @@
+  ~ r.41 --> r.168: b  -->  src
+  + r.168: [ i ]
+
+@@ v1: r.42  |  v2: r.169 @@
+  + r.169: int
+  ~ r.42 --> r.169: b  -->  j
+
+@@ v1: r.42  |  v2: r.169 @@
+  ~ r.42 --> r.169: tmp  -->  i
+  + r.169: - 1
+
+@@ v1: r.43-44  |  v2: r.170-171 @@
+  + r.170: while (
+  - r.43: /// aggiorno contatore globale di swap
+  ~ r.44 --> r.170: ct_swap  -->  j
+  + r.170-171: >= 0 ) { ct_read
+
+@@ v1: dopo r.44  |  v2: r.171-178 @@
+  + r.171-178: ; if ( out [ j ] > key ) { out [ j + 1 ] = out [ j ] ; j -- ; } else break ; } out [ j + 1 ...
+
+@@ v1: dopo r.44  |  v2: r.179 @@
+  + r.179: }
+
+@@ v1: r.47  |  v2: r.182-183 @@
+  + r.182-183: // foglia: m <= 8 elementi letti una volta in registri e ordinati con una rete static
+  ~ r.47 --> r.183: int partition  -->  void leaf_sort
+
+@@ v1: r.47  |  v2: r.183 @@
+  ~ r.47 --> r.183: A  -->  src
+
+@@ v1: r.47  |  v2: r.183 @@
+  ~ r.47 --> r.183: p  -->  m
+
+@@ v1: r.47  |  v2: r.183 @@
+  + r.183: *
+  ~ r.47 --> r.183: r  -->  out
+
+@@ v1: r.49-50  |  v2: r.184 @@
+  + r.184: const int
+  - r.49: /// copia valori delle due meta p..q e q+1..r
+  ~ r.50 --> r.184: ct_read ++  -->  INF =
+  + r.184: 2147483647
+
+@@ v1: r.51  |  v2: r.185 @@
+  + r.185: a0 = INF , a1 = INF , a2 = INF , a3 = INF ,
+  ~ r.51 --> r.185: x  -->  a4
+
+@@ v1: r.51-52  |  v2: r.185 @@
+  + r.185: INF ,
+  ~ r.51 --> r.185: A  -->  a5
+  + r.185: =
+  - r.51: [
+  ~ r.51 --> r.185: r  -->  INF
+  + r.185: ,
+  - r.51-52: ] ; int
+  ~ r.52 --> r.185: i  -->  a6
+
+@@ v1: r.52  |  v2: r.185 @@
+  + r.185: INF ,
+  ~ r.52 --> r.185: p -  -->  a7 =
+  + r.185: INF
+  - r.52: 1
+
+@@ v1: r.54  |  v2: r.186 @@
+  ~ r.54 --> r.186: for  -->  if
+
+@@ v1: r.54  |  v2: r.186 @@
+  - r.54: int
+  ~ r.54 --> r.186: j =  -->  m >
+  + r.186: 0 ) {
+  ~ r.54 --> r.186: p  -->  ct_read
+  + r.186: ++
+
+@@ v1: r.54  |  v2: r.186 @@
+  ~ r.54 --> r.186: j  -->  a0
+  + r.186: =
+  - r.54: <
+  ~ r.54 --> r.186: r  -->  src
+  + r.186: [ 0 ]
+
+@@ v1: r.54  |  v2: r.186-187 @@
+  + r.186-187: } if (
+  ~ r.54 --> r.187: j ++  -->  m >
+  + r.187: 1
+
+@@ v1: r.55  |  v2: r.187 @@
+  ~ r.55 --> r.187: ct_cmp  -->  ct_read
+
+@@ v1: dopo r.55  |  v2: r.187 @@
+  + r.187: ; a1 = src [ 1 ]
+
+@@ v1: dopo r.55  |  v2: r.187-188 @@
+  + r.187-188: } if ( m > 2 ) {
+
+@@ v1: dopo r.56  |  v2: r.188 @@
+  + r.188: ; a2 = src [ 2 ]
+
+@@ v1: dopo r.56  |  v2: r.188 @@
+  + r.188: }
+
+@@ v1: r.57  |  v2: r.189 @@
+  + r.189: m > 3 ) { ct_read ++ ; a3 =
+  ~ r.57 --> r.189: A  -->  src
+
+@@ v1: r.57  |  v2: r.189 @@
+  + r.189: 3
+  - r.57: j
+
+@@ v1: r.57  |  v2: r.189-190 @@
+  + r.189-190: ; } if (
+  - r.57: <=
+  ~ r.57 --> r.190: x  -->  m
+  + r.190: > 4
+
+@@ v1: r.58  |  v2: r.190 @@
+  ~ r.58 --> r.190: i  -->  ct_read
+
+@@ v1: r.59  |  v2: r.190 @@
+  + r.190: a4 =
+  ~ r.59 --> r.190: ct_read  -->  src
+  + r.190: [ 4 ]
+  - r.59: ++
+
+@@ v1: dopo r.59  |  v2: r.190-191 @@
+  + r.190-191: } if ( m > 5 ) {
+
+@@ v1: r.61  |  v2: r.191 @@
+  ~ r.61 --> r.191: swap  -->  a5
+  + r.191: =
+  - r.61: (
+  ~ r.61 --> r.191: A  -->  src
+
+@@ v1: r.61  |  v2: r.191 @@
+  + r.191: 5
+  - r.61: i
+
+@@ v1: r.61  |  v2: r.191-192 @@
+  + r.191-192: ; } if ( m > 6 ) { ct_read ++ ; a6 =
+  - r.61: ,
+  ~ r.61 --> r.192: A  -->  src
+
+@@ v1: r.61  |  v2: r.192 @@
+  + r.192: 6
+  - r.61: j
+
+@@ v1: r.61  |  v2: dopo r.192 @@
+  - r.61: )
+
+@@ v1: dopo r.62  |  v2: r.193 @@
+  + r.193: if ( m > 7 ) { ct_read ++ ; a7 = src [ 7 ] ;
+
+@@ v1: r.64  |  v2: r.194-200 @@
+  + r.194-200: CE ( a0 , a2 ) CE ( a1 , a3 ) CE ( a4 , a6 ) CE ( a5 , a7 ) CE ( a0 , a4 ) CE ( a1 , a5 ) ...
+  ~ r.64 --> r.200: ct_read  -->  out
+  + r.200: [ 0 ]
+  ~ r.64 --> r.200: ++  -->  =
+  + r.200: a0
+
+@@ v1: r.65  |  v2: r.201 @@
+  + r.201: if ( m > 1 )
+  ~ r.65 --> r.201: ct_read  -->  out
+  + r.201: [ 1 ]
+  ~ r.65 --> r.201: ++  -->  =
+  + r.201: a1
+
+@@ v1: r.66  |  v2: r.202-203 @@
+  + r.202: if ( m > 2 ) out [ 2 ] =
+  ~ r.66 --> r.202: swap  -->  a2
+  + r.202-203: ; if
+
+@@ v1: r.66  |  v2: r.203 @@
+  ~ r.66 --> r.203: A  -->  m
+  + r.203: > 3 ) out
+
+@@ v1: r.66  |  v2: r.203-204 @@
+  + r.203-204: 3 ] = a3 ; if (
+  ~ r.66 --> r.204: i +  -->  m >
+  + r.204: 4 ) out [
+  ~ r.66 --> r.204: 1  -->  4
+
+@@ v1: r.66  |  v2: r.204-205 @@
+  + r.204-205: = a4 ; if (
+  - r.66: ,
+  ~ r.66 --> r.205: A  -->  m
+  + r.205: > 5 ) out
+
+@@ v1: r.66  |  v2: r.205 @@
+  + r.205: 5
+  - r.66: r
+
+@@ v1: dopo r.66  |  v2: r.205-206 @@
+  + r.205-206: = a5 ; if ( m > 6
+
+@@ v1: dopo r.66  |  v2: r.206 @@
+  + r.206: out [ 6 ] = a6
+
+@@ v1: r.68  |  v2: r.207 @@
+  ~ r.68 --> r.207: return  -->  if
+  + r.207: ( m > 7 )
+  ~ r.68 --> r.207: i  -->  out
+  + r.207: [
+  - r.68: +
+  ~ r.68 --> r.207: 1  -->  7
+  + r.207: ] = a7
+
+@@ v1: dopo r.69  |  v2: r.210-213 @@
+  + r.210-213: // ordina i m elementi src[0..m-1], tutti appartenenti all'intervallo [lo,hi), ...
+
+@@ v1: r.71  |  v2: r.213 @@
+  ~ r.71 --> r.213: quick_sort  -->  sort_range
+
+@@ v1: r.71  |  v2: r.213 @@
+  + r.213: src , int m , int lo , int hi , bool openLo , bool
+  ~ r.71 --> r.213: A  -->  openHi
+
+@@ v1: r.71  |  v2: r.213 @@
+  ~ r.71 --> r.213: p  -->  depth
+
+@@ v1: r.71  |  v2: r.213 @@
+  + r.213: *
+  ~ r.71 --> r.213: r  -->  out
+
+@@ v1: r.72  |  v2: r.214-216 @@
+  + r.214-215: if ( m == 0 ) return ;
+  ~ r.72 --> r.216: ...  -->  // intervallo di ampiezza 1: elementi tutti uguali -> nessuna lettura
+
+@@ v1: r.73  |  v2: r.217 @@
+  + r.217: ! openLo && ! openHi &&
+  ~ r.73 --> r.217: p < r  -->  hi - lo
+  + r.217: <= 1
+
+@@ v1: dopo r.73  |  v2: r.218 @@
+  + r.218: for (
+
+@@ v1: r.74  |  v2: r.218-219 @@
+  + r.218: i = 0 ; i < m ; i ++ )
+  ~ r.74 --> r.219: q  -->  out
+  + r.219: [ i ]
+
+@@ v1: r.74  |  v2: r.219-223 @@
+  + r.219-222: lo ; return ; } if ( m <= LEAF ) {
+  ~ r.74 --> r.223: partition  -->  leaf_sort
+
+@@ v1: r.74  |  v2: r.223 @@
+  ~ r.74 --> r.223: A  -->  src
+
+@@ v1: r.74  |  v2: r.223 @@
+  ~ r.74 --> r.223: p  -->  m
+
+@@ v1: r.74  |  v2: r.223 @@
+  ~ r.74 --> r.223: r  -->  out
+
+@@ v1: dopo r.74  |  v2: r.223-224 @@
+  + r.223-224: ; return
+
+@@ v1: r.75  |  v2: r.225-232 @@
+  + r.225-231: } if ( depth >= MAXD ) { for ( int i = 0 ; i < m ; i ++ ) { ...
+  ~ r.75 --> r.232: quick_sort  -->  fallback_sort
+
+@@ v1: r.75  |  v2: r.232 @@
+  ~ r.75 --> r.232: A  -->  out
+
+@@ v1: r.75  |  v2: r.232 @@
+  ~ r.75 --> r.232: p  -->  m
+
+@@ v1: r.75  |  v2: r.232-236 @@
+  ~ r.75 --> r.232: q  -->  out
+  + r.232-236: ) ; return ; } // passata di distribuzione: 1 lettura per elemento, contatori in registri ...
+
+@@ v1: dopo r.75  |  v2: r.236-237 @@
+  + r.236-237: 1 ) / NB ; if ( w <
+
+@@ v1: dopo r.75  |  v2: r.237-244 @@
+  + r.237-244: ) w = 1 ; int * dst = buf [ depth ] ; FOR_ALL ( DECL ) for ( int i = 0 ; i < m ; i ++ ) { ...
+
+@@ v1: dopo r.75  |  v2: r.244 @@
+  + r.244: / w
+
+@@ v1: r.76  |  v2: r.245-247 @@
+  + r.245: if ( x < lo )
+  ~ r.76 --> r.246: quick_sort  -->  b
+  + r.246-247: = 0 ; if
+
+@@ v1: r.76  |  v2: r.247 @@
+  ~ r.76 --> r.247: A  -->  b
+  + r.247: >
+  - r.76: ,
+  ~ r.76 --> r.247: q +  -->  NB -
+
+@@ v1: r.76  |  v2: r.247-249 @@
+  + r.247-249: ) b = NB - 1 ; switch (
+  - r.76: ,
+  ~ r.76 --> r.249: r  -->  b
+
+@@ v1: dopo r.76  |  v2: r.249-267 @@
+  + r.249-267: { FOR_ALL ( SCATTER ) } } ...
+
+@@ v1: dopo r.76  |  v2: r.268-270 @@
+  + r.268-270: switch ( bucket1 ( x ) ) { FOR_ALL ( SCATTER ) }
+
+@@ v1: dopo r.77  |  v2: r.272-277 @@
+  + r.272-277: int * out = A ; #define TOP(k) \ sort_range ( dst + k * CAP , c # # k , edge ( k ) , ( k ...
+
+@@ v1: r.104-105  |  v2: dopo r.304 @@
+  - r.104-105: ; int * B
+
+@@ v1: r.105  |  v2: dopo r.304 @@
+  - r.105: /// buffer per visualizzazione algoritmo
+
+@@ v1: r.115-130  |  v2: dopo r.312 @@
+  - r.115-130: ...
+
+@@ v1: dopo r.137  |  v2: r.319-320 @@
+  + r.319-320: = 0 ; int errori
+
+@@ v1: r.142  |  v2: r.325 @@
+  + r.325: long somma = 0 , xr = 0 ;
+  ~ r.142 --> r.325: /// inizializzazione array: numeri random con range dimensione array  -->  // checksum per verifica (fuori dal conteggio)
+
+@@ v1: dopo r.146  |  v2: r.329-331 @@
+  + r.329-331: ; somma += A [ i ] ; xr ^= ( long ) A [ i ] * 2654435761L
+
+@@ v1: r.159  |  v2: r.344 @@
+  ~ r.159 --> r.344: quick_sort  -->  my_sort
+
+@@ v1: r.159  |  v2: dopo r.344 @@
+  - r.159: , 0
+
+@@ v1: r.159  |  v2: dopo r.344 @@
+  - r.159: - 1
+
+@@ v1: dopo r.163  |  v2: r.348-364 @@
+  + r.348-364: ) ; } // verifica di correttezza (NON conteggiata): ordinato + stessi elementi long somma2 ...
+
+@@ v1: dopo r.177  |  v2: r.378-380 @@
+  + r.378-380: ) ; if ( errori ) fprintf ( stderr , "ATTENZIONE: %d serie errate\n" , errori
+
+Blocchi di differenze: 94
+
+RIEPILOGO RINOMINE DI IDENTIFICATORI (versione 1 --> versione 2)
+  A                            --> src                          (5 occorrenze)
+  p                            --> m                            (3 occorrenze)
+  r                            --> out                          (3 occorrenze)
+  tmp                          --> i                            (2 occorrenze)
+  partition                    --> leaf_sort                    (2 occorrenze)
+  a                            --> m                            (2 occorrenze)
+  j                            --> m                            (2 occorrenze)
+  ct_read                      --> out                          (2 occorrenze)
+  A                            --> m                            (2 occorrenze)
+  q                            --> out                          (2 occorrenze)
+  b                            --> src                          (1 occorrenze)
+  b                            --> out                          (1 occorrenze)
+  ct_read                      --> INF                          (1 occorrenze)
+  x                            --> a4                           (1 occorrenze)
+  A                            --> a5                           (1 occorrenze)
+  r                            --> INF                          (1 occorrenze)
+  i                            --> a6                           (1 occorrenze)
+  p                            --> a7                           (1 occorrenze)
+  b                            --> j                            (1 occorrenze)
+  p                            --> ct_read                      (1 occorrenze)
+  j                            --> a0                           (1 occorrenze)
+  r                            --> src                          (1 occorrenze)
+  ct_cmp                       --> ct_read                      (1 occorrenze)
+  x                            --> m                            (1 occorrenze)
+  i                            --> ct_read                      (1 occorrenze)
+  ct_read                      --> src                          (1 occorrenze)
+  swap                         --> a5                           (1 occorrenze)
+  ct_swap                      --> j                            (1 occorrenze)
+  swap                         --> a2                           (1 occorrenze)
+  a                            --> i                            (1 occorrenze)
+  i                            --> m                            (1 occorrenze)
+  i                            --> out                          (1 occorrenze)
+  quick_sort                   --> sort_range                   (1 occorrenze)
+  A                            --> openHi                       (1 occorrenze)
+  p                            --> depth                        (1 occorrenze)
+  p                            --> hi                           (1 occorrenze)
+  r                            --> lo                           (1 occorrenze)
+  swap                         --> fallback_sort                (1 occorrenze)
+  quick_sort                   --> fallback_sort                (1 occorrenze)
+  A                            --> out                          (1 occorrenze)
+  quick_sort                   --> b                            (1 occorrenze)
+  A                            --> b                            (1 occorrenze)
+  q                            --> NB                           (1 occorrenze)
+  r                            --> b                            (1 occorrenze)
+  quick_sort                   --> my_sort                      (1 occorrenze)
+
+COSTANTI NUMERICHE MODIFICATE
+  1                            --> 4                            (1 occorrenze)
+  1                            --> 7                            (1 occorrenze)
+
+VERSIONE 2 RIGA PER RIGA (' ' invariata, '~' modificata, '+' interamente nuova)
+   1 +| // consegna1.cpp
+   2 +| // Gruppo di lavoro: Fulvio Angelo Perrone, Luca Chierchia
+   3 +| //
+   4 +| // compilazione: g++ -O2 consegna1.cpp -o consegna1
+   5 +| // esecuzione:   ./consegna1 > consegna1.txt   (data.csv nella stessa cartella)
+   6 +| //
+   7 +| // ALGORITMO: bucket sort ricorsivo a 16 vie con contatori nei registri
+   8 +| // ---------------------------------------------------------------------------
+   9 +| // Osservazioni sui dati (data.csv): ogni serie e' 10000*sin(pi*x) a gradini da
+  10 +| // 30 elementi, con un rumore che cresce col quadrato della posizione. I valori
+  11 +| // sono quindi molto NON uniformi (spike strettissimi all'inizio, forte
+  12 +| // sovrapposizione vicino al massimo).
+  13 +| //
+  14 +| // Idea: una distribuzione in B bucket costa UNA lettura per elemento se i
+  15 +| // contatori dei bucket stanno in registri (variabili scalari c0..c15) e non in
+  16 +| // un array (leggere cnt[b] costerebbe 1). Le scritture non sono contate.
+  17 +| //  1) Livello 1: 16 bucket separati da 15 soglie COSTANTI (quantili dei dati,
+  18 +| //     scritte come letterali in un albero di if: nessuna lettura di array).
+  19 +| //     Le soglie sono i quantili aggregati su tutte le 100 serie; hanno dato lo
+  20 +| //     stesso risultato calcolate su 50 serie e testate sulle altre 50.
+  21 +| //  2) Livelli successivi: il bucket [lo,hi) viene diviso in 16 sotto-intervalli
+  22 +| //     di uguale ampiezza. I conteggi restano nei registri e vengono passati
+  23 +| //     alla ricorsione: nessuna lettura per recuperarli.
+  24 +| //  3) Intervallo di ampiezza 1: tutti gli elementi sono uguali a lo, quindi si
+  25 +| //     scrivono m copie SENZA leggere nulla (come il counting sort).
+  26 +| //  4) Bucket con al piu' 8 elementi: si leggono UNA volta in 8 registri e si
+  27 +| //     ordinano con una rete di ordinamento (19 compare-exchange, tutti su
+  28 +| //     registri => gratis).
+  29 +| //  5) Il risultato di ogni bucket viene scritto direttamente nella posizione
+  30 +| //     finale di A (la somma dei contatori dei bucket precedenti e' un registro).
+  31 +| // Robustezza: l'algoritmo e' corretto per QUALSIASI input. I bucket estremi
+  32 +| // sono "aperti" (accettano valori fuori range) e se la ricorsione non
+  33 +| // progredisce (profondita' massima) si ricade su un insertion sort con letture
+  34 +| // contate. Il caso tipico di data.csv non usa mai il fallback.
+  35 +| // Non si usa la STL.
+  36  | 
+  37  | #include <fstream>
+  38  | #include <iostream>
+  39  | #include <math.h>
+  40  | #include <stdio.h>
+  41  | #include <stdlib.h>
+  42  | #include <string.h>
+  43  | #include <time.h>
+  44  | using namespace std;
+  45  | 
+  46  | int ct_swap = 0;
+  47  | int ct_cmp = 0;
+  48  | int ct_read = 0;
+  49  | 
+  50  | int max_dim = 0;
+  51  | int ntests = 100;
+  52  | int ndiv = 1;
+  53  | int details = 0;
+  54  | int graph = 0;
+  55  | 
+  56  | int n = 0; /// dimensione dell'array
+  57  | 
+  58  | void print_array(int *A, int dim) {
+  59  |     for (int j = 0; j < dim; j++) {
+  60  |         printf("%d ", A[j]);
+  61  |     }
+  62  |     printf("\n");
+  63 +| }
+  64  | 
+  65 +| // ---------------------------------------------------------------------------
+  66 +| // parametri
+  67 +| #define NB 16      // numero di bucket per passata
+  68 +| #define CAP 1000   // capacita' di ogni bucket (>= dimensione massima dell'array)
+  69 +| #define MAXD 6     // profondita' massima della ricorsione
+  70 +| #define LEAF 8     // dimensione massima di una foglia ordinata in registri
+  71 +| #define LO_ALL (-2100)  // intervallo atteso dei valori (solo per i livelli >= 2)
+  72 +| #define HI_ALL 10700
+  73  | 
+  74 +| // buffer di appoggio: uno per ogni profondita', NB bucket ciascuno
+  75 +| // (le scritture non sono contate nelle letture)
+  76 +| static int buf[MAXD][NB * CAP];
+  77  | 
+  78 +| // macro per "srotolare" i 16 contatori come variabili scalari distinte
+  79 +| #define FOR_ALL(X) X(0) X(1) X(2) X(3) X(4) X(5) X(6) X(7) X(8) X(9) X(10) X(11) X(12) X(13) X(14) X(15)
+  80 +| #define DECL(k) int c##k = 0;
+  81 +| #define SCATTER(k) case k: dst[k * CAP + c##k++] = x; break;
+  82  | 
+  83 +| // confronto-scambio su registri: costo zero in letture
+  84 +| #define CE(a, b) if (a > b) { int t_ = a; a = b; b = t_; }
+  85  | 
+  86 +| // bucket di livello 1: numero di soglie <= x (albero con soglie costanti)
+  87 +| static inline int bucket1(int x) {
+  88 +|     if (x >= 6976) {
+  89 +|         if (x >= 9218) {
+  90 +|             if (x >= 9743) {
+  91 +|                 if (x >= 10037) {
+  92 +|                     return 15;
+  93 +|                 } else {
+  94 +|                     return 14;
+  95 +|                 }
+  96 +|             } else {
+  97 +|                 if (x >= 9515) {
+  98 +|                     return 13;
+  99 +|                 } else {
+ 100 +|                     return 12;
+ 101 +|                 }
+ 102 +|             }
+ 103 +|         } else {
+ 104 +|             if (x >= 8288) {
+ 105 +|                 if (x >= 8805) {
+ 106 +|                     return 11;
+ 107 +|                 } else {
+ 108 +|                     return 10;
+ 109 +|                 }
+ 110 +|             } else {
+ 111 +|                 if (x >= 7667) {
+ 112 +|                     return 9;
+ 113 +|                 } else {
+ 114 +|                     return 8;
+ 115 +|                 }
+ 116 +|             }
+ 117 +|         }
+ 118 +|     } else {
+ 119 +|         if (x >= 3708) {
+ 120 +|             if (x >= 5430) {
+ 121 +|                 if (x >= 6228) {
+ 122 +|                     return 7;
+ 123 +|                 } else {
+ 124 +|                     return 6;
+ 125 +|                 }
+ 126 +|             } else {
+ 127 +|                 if (x >= 4586) {
+ 128 +|                     return 5;
+ 129 +|                 } else {
+ 130 +|                     return 4;
+ 131 +|                 }
+ 132 +|             }
+ 133 +|         } else {
+ 134 +|             if (x >= 1876) {
+ 135 +|                 if (x >= 2803) {
+ 136 +|                     return 3;
+ 137 +|                 } else {
+ 138 +|                     return 2;
+ 139 +|                 }
+ 140 +|             } else {
+ 141 +|                 if (x >= 939) {
+ 142 +|                     return 1;
+ 143 +|                 } else {
+ 144 +|                     return 0;
+ 145 +|                 }
+ 146 +|             }
+ 147 +|         }
+ 148 +|     }
+ 149 +| }
+ 150  | 
+ 151 +| // estremo inferiore del bucket k di livello 1 (stesse soglie di bucket1):
+ 152 +| // valori letterali nel codice, nessuna lettura di array
+ 153 +| static inline int edge(int k) {
+ 154 +|     switch (k) {
+ 155 +|         case 0: return LO_ALL;
+ 156 +|         case 1: return 939;   case 2: return 1876;  case 3: return 2803;  case 4: return 3708;
+ 157 +|         case 5: return 4586;  case 6: return 5430;  case 7: return 6228;  case 8: return 6976;
+ 158 +|         case 9: return 7667;  case 10: return 8288; case 11: return 8805; case 12: return 9218;
+ 159 +|         case 13: return 9515; case 14: return 9743; case 15: return 10037;
+ 160 +|         default: return HI_ALL;
+ 161 +|     }
+ 162  | }
+ 163  | 
+ 164 +| // fondo: insertion sort di sicurezza, ogni lettura di array e' contata
+ 165 ~| static void fallback_sort(int *src, int m, int *out) {
+ 166 ~|     for (int i = 0; i < m; i++) {
+ 167 +|         ct_read++;
+ 168 ~|         int key = src[i];
+ 169 ~|         int j = i - 1;
+ 170 ~|         while (j >= 0) {
+ 171 ~|             ct_read++;
+ 172 +|             if (out[j] > key) {
+ 173 +|                 out[j + 1] = out[j];
+ 174 +|                 j--;
+ 175 +|             } else
+ 176 +|                 break;
+ 177 +|         }
+ 178 ~|         out[j + 1] = key;
+ 179 +|     }
+ 180  | }
+ 181  | 
+ 182 +| // foglia: m <= 8 elementi letti una volta in registri e ordinati con una rete
+ 183 ~| static void leaf_sort(int *src, int m, int *out) {
+ 184 ~|     const int INF = 2147483647;
+ 185 ~|     int a0 = INF, a1 = INF, a2 = INF, a3 = INF, a4 = INF, a5 = INF, a6 = INF, a7 = INF;
+ 186 ~|     if (m > 0) { ct_read++; a0 = src[0]; }
+ 187 ~|     if (m > 1) { ct_read++; a1 = src[1]; }
+ 188 ~|     if (m > 2) { ct_read++; a2 = src[2]; }
+ 189 ~|     if (m > 3) { ct_read++; a3 = src[3]; }
+ 190 ~|     if (m > 4) { ct_read++; a4 = src[4]; }
+ 191 ~|     if (m > 5) { ct_read++; a5 = src[5]; }
+ 192 ~|     if (m > 6) { ct_read++; a6 = src[6]; }
+ 193 ~|     if (m > 7) { ct_read++; a7 = src[7]; }
+ 194 +|     CE(a0, a2) CE(a1, a3) CE(a4, a6) CE(a5, a7)
+ 195 +|     CE(a0, a4) CE(a1, a5) CE(a2, a6) CE(a3, a7)
+ 196 +|     CE(a0, a1) CE(a2, a3) CE(a4, a5) CE(a6, a7)
+ 197 +|     CE(a2, a4) CE(a3, a5)
+ 198 +|     CE(a1, a4) CE(a3, a6)
+ 199 +|     CE(a1, a2) CE(a3, a4) CE(a5, a6)
+ 200 ~|     if (m > 0) out[0] = a0;
+ 201 ~|     if (m > 1) out[1] = a1;
+ 202 ~|     if (m > 2) out[2] = a2;
+ 203 ~|     if (m > 3) out[3] = a3;
+ 204 ~|     if (m > 4) out[4] = a4;
+ 205 ~|     if (m > 5) out[5] = a5;
+ 206 ~|     if (m > 6) out[6] = a6;
+ 207 ~|     if (m > 7) out[7] = a7;
+ 208  | }
+ 209  | 
+ 210 +| // ordina i m elementi src[0..m-1], tutti appartenenti all'intervallo [lo,hi),
+ 211 +| // scrivendo il risultato in out[0..m-1].
+ 212 +| // openLo/openHi: l'intervallo e' "aperto" (puo' contenere valori fuori da lo/hi).
+ 213 ~| static void sort_range(int *src, int m, int lo, int hi, bool openLo, bool openHi, int depth, int *out) {
+ 214 +|     if (m == 0)
+ 215 +|         return;
+ 216 ~|     // intervallo di ampiezza 1: elementi tutti uguali -> nessuna lettura
+ 217 ~|     if (!openLo && !openHi && hi - lo <= 1) {
+ 218 ~|         for (int i = 0; i < m; i++)
+ 219 ~|             out[i] = lo;
+ 220 +|         return;
+ 221 +|     }
+ 222 +|     if (m <= LEAF) {
+ 223 ~|         leaf_sort(src, m, out);
+ 224 ~|         return;
+ 225 +|     }
+ 226 +|     if (depth >= MAXD) {
+ 227 +|         for (int i = 0; i < m; i++) { // copia (lettura contata) poi insertion
+ 228 +|             ct_read++;
+ 229 +|             out[i] = src[i];
+ 230 +|         }
+ 231 +|         // la copia ha gia' letto src: l'insertion legge out
+ 232 ~|         fallback_sort(out, m, out);
+ 233 +|         return;
+ 234 +|     }
+ 235 +|     // passata di distribuzione: 1 lettura per elemento, contatori in registri
+ 236 ~|     int w = (hi - lo + NB - 1) / NB;
+ 237 ~|     if (w < 1)
+ 238 +|         w = 1;
+ 239 +|     int *dst = buf[depth];
+ 240 +|     FOR_ALL(DECL)
+ 241 +|     for (int i = 0; i < m; i++) {
+ 242 +|         ct_read++;
+ 243 +|         int x = src[i];
+ 244 ~|         int b = (x - lo) / w;
+ 245 +|         if (x < lo)
+ 246 ~|             b = 0;
+ 247 ~|         if (b > NB - 1)
+ 248 +|             b = NB - 1;
+ 249 ~|         switch (b) {
+ 250 +|             FOR_ALL(SCATTER)
+ 251 +|         }
+ 252 +|     }
+ 253 +|     // ricorsione sui bucket in ordine: i conteggi sono ancora nei registri
+ 254 +| #define RECURSE(k) \
+ 255 +|     sort_range(dst + k * CAP, c##k, lo + k * w, (k == NB - 1 ? hi : lo + (k + 1) * w), \
+ 256 +|                (k == 0 ? openLo : false), (k == NB - 1 ? openHi : false), depth + 1, out); \
+ 257 +|     out += c##k;
+ 258 +|     FOR_ALL(RECURSE)
+ 259 +| }
+ 260  | 
+ 261 +| // algoritmo completo: livello 1 con soglie costanti, poi sort_range
+ 262 +| static void my_sort(int *A, int dim) {
+ 263 +|     int *dst = buf[0];
+ 264 +|     FOR_ALL(DECL)
+ 265 +|     for (int i = 0; i < dim; i++) {
+ 266 +|         ct_read++;
+ 267 ~|         int x = A[i];
+ 268 +|         switch (bucket1(x)) {
+ 269 +|             FOR_ALL(SCATTER)
+ 270 +|         }
+ 271  |     }
+ 272 +|     int *out = A;
+ 273 +| #define TOP(k) \
+ 274 +|     sort_range(dst + k * CAP, c##k, edge(k), (k == NB - 1 ? HI_ALL : edge(k + 1)), \
+ 275 +|                (k == 0), (k == NB - 1), 1, out); \
+ 276 +|     out += c##k;
+ 277 +|     FOR_ALL(TOP)
+ 278  | }
+ 279  | 
+ 280  | int parse_cmd(int argc, char **argv) {
+ 281  | 
+ 282  |     /// parsing argomento
+ 283  |     max_dim = 1000;
+ 284  | 
+ 285  |     for (int i = 1; i < argc; i++) {
+ 286  |         if (argv[i][1] == 'd')
+ 287  |             ndiv = atoi(argv[i] + 3);
+ 288  |         if (argv[i][1] == 't')
+ 289  |             ntests = atoi(argv[i] + 3);
+ 290  |         if (argv[i][1] == 'v')
+ 291  |             details = 1;
+ 292  |         if (argv[i][1] == 'g') {
+ 293  |             graph = 1;
+ 294  |             ndiv = 1;
+ 295  |             ntests = 1;
+ 296  |         }
+ 297  |     }
+ 298  | 
+ 299  |     return 0;
+ 300  | }
+ 301  | 
+ 302  | int main(int argc, char **argv) {
+ 303  |     int i, test;
+ 304  |     int *A;
+ 305  | 
+ 306  |     if (parse_cmd(argc, argv))
+ 307  |         return 1;
+ 308  | 
+ 309  |     /// allocazione array
+ 310  |     A = new int[max_dim];
+ 311  | 
+ 312  |     n = max_dim;
+ 313  | 
+ 314  |     ifstream input_data;
+ 315  |     input_data.open("data.csv");
+ 316  | 
+ 317  |     int read_min = -1;
+ 318  |     int read_max = -1;
+ 319 ~|     long read_avg = 0;
+ 320 ~|     int errori = 0;
+ 321  | 
+ 322  |     //// lancio ntests volte per coprire diversi casi di input random
+ 323  |     for (test = 0; test < ntests; test++) {
+ 324  | 
+ 325 ~|         long somma = 0, xr = 0; // checksum per verifica (fuori dal conteggio)
+ 326  |         for (i = 0; i < n; i++) {
+ 327  |             char comma;
+ 328  |             input_data >> A[i];
+ 329 ~|             input_data >> comma;
+ 330 +|             somma += A[i];
+ 331 ~|             xr ^= (long)A[i] * 2654435761L;
+ 332  |         }
+ 333  | 
+ 334  |         if (details) {
+ 335  |             printf("caricato array di dimensione %d\n", n);
+ 336  |             print_array(A, n);
+ 337  |         }
+ 338  | 
+ 339  |         ct_swap = 0;
+ 340  |         ct_cmp = 0;
+ 341  |         ct_read = 0;
+ 342  | 
+ 343  |         /// algoritmo di sorting
+ 344 ~|         my_sort(A, n);
+ 345  | 
+ 346  |         if (details) {
+ 347  |             printf("Output:\n");
+ 348 ~|             print_array(A, n);
+ 349 +|         }
+ 350  | 
+ 351 +|         // verifica di correttezza (NON conteggiata): ordinato + stessi elementi
+ 352 +|         long somma2 = 0, xr2 = 0;
+ 353 +|         bool ok = true;
+ 354 +|         for (i = 0; i < n; i++) {
+ 355 +|             somma2 += A[i];
+ 356 +|             xr2 ^= (long)A[i] * 2654435761L;
+ 357 +|             if (i > 0 && A[i - 1] > A[i])
+ 358 +|                 ok = false;
+ 359 +|         }
+ 360 +|         if (somma != somma2 || xr != xr2)
+ 361 +|             ok = false;
+ 362 +|         if (!ok) {
+ 363 +|             errori++;
+ 364 ~|             fprintf(stderr, "ERRORE: serie %d non ordinata correttamente\n", test);
+ 365  |         }
+ 366  | 
+ 367  |         /// statistiche
+ 368  |         read_avg += ct_read;
+ 369  |         if (read_min < 0 || read_min > ct_read)
+ 370  |             read_min = ct_read;
+ 371  |         if (read_max < 0 || read_max < ct_read)
+ 372  |             read_max = ct_read;
+ 373  |         printf("Test %d %d\n", test, ct_read);
+ 374  |     }
+ 375  | 
+ 376  |     printf("N test: %d, Min: %d, Med: %.1f, Max: %d\n",
+ 377  |            ntests,
+ 378 ~|            read_min, (0.0 + read_avg) / ntests, read_max);
+ 379 +|     if (errori)
+ 380 ~|         fprintf(stderr, "ATTENZIONE: %d serie errate\n", errori);
+ 381  | 
+ 382  |     delete[] A;
+ 383  | 
+ 384  |     return 0;
+ 385  | }
+
+RIGHE DELLA VERSIONE 1 ELIMINATE (tutti i token cancellati): 10 11 13 14 15 17 18 43 49 115 116 117 118 119 120 121 122 123 124 125 126 127 128 129 130
+
+STRINGA DI CAMBIAMENTO ('=' uguale, '~' rinominato, '!' sostituito, '-' cancellato, '+' inserito)
++++++++++++++++++++++++++++++++++++===========-------===============================================
+=========================================+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++=++=~==~+++~==~~==++=~=++++~=~++++++++=~+++=+~=~++=++-~+++++=+++++++++++++++++++++++++++
+++++++++++++=+=++~~===~==~==+~==++-~~+==++++++++++++++++~=++~+-~+---~=++~~+-=~=-~~+++~+=~+-~+++=+++~
+~+==~=+++++++=++++++++==+++++++=+==++++++++++~=+-=++++-~++==~==++~+++-=++++++++===~+-~=+-=++++++++++
+++++-~=+-=-==+++++++++++++++++=+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++~+++~+=++++++~+++~+=+++++++++++~++=~++++=+++++++~
+~++++~=+++++-~++++=+-=++++++++=++++++=~+++++~+-~+++==++++=~===+++++++++++++++~==~==+~==++++++++~==++
+++++~~~++==++=+++++++++++~+++=++++++++++++~=~=~=~=++=+++++++++++++++++++++++++++++++++++++++~=~=~=~+
+++++++++++++++=+++++++++=+++++++++++++++++++++++++++++++++++++++++++++++++++=++=++++++~++++=~+-~~=++
++++++++-~=++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++=+++++++++++++=+++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++===========================================================
+=========================================================================================----=-=====
+====================----------------========================+++++==================+++++++++~=======
+====================+++++++++++++++++++===================================~==--==--=================
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++===============================================================+++++++++++++===========

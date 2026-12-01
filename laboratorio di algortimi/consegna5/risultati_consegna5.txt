@@ -1,0 +1,122 @@
+Vertici: 107 | Archi originali: 5671 | Archi selezionati: 106
+Peso totale: 5008.9 km
+
+Ultimi archi esclusi per ottenere 3 cluster:
+Fusione 106: Grosseto -- Nuoro | 309.5 km
+Fusione 105: Cosenza -- Potenza | 154 km
+
+Cluster 1:
+  Agrigento
+  Caltanissetta
+  Catania
+  Catanzaro
+  Cosenza
+  Crotone
+  Enna
+  Messina
+  Palermo
+  Ragusa
+  Reggio Calabria
+  Siracusa
+  Trapani
+  Vibo Valentia
+Totale: 14
+
+Cluster 2:
+  Alessandria
+  Ancona
+  Aosta
+  Arezzo
+  Ascoli Piceno
+  Asti
+  Avellino
+  Bari
+  Barletta
+  Belluno
+  Benevento
+  Bergamo
+  Biella
+  Bologna
+  Bolzano
+  Brescia
+  Brindisi
+  Campobasso
+  Caserta
+  Chieti
+  Como
+  Cremona
+  Cuneo
+  Fermo
+  Ferrara
+  Firenze
+  Foggia
+  Forli
+  Frosinone
+  Genova
+  Gorizia
+  Grosseto
+  Imperia
+  Isernia
+  L'Aquila
+  La Spezia
+  Latina
+  Lecce
+  Lecco
+  Livorno
+  Lodi
+  Lucca
+  Macerata
+  Mantova
+  Massa
+  Matera
+  Milano
+  Modena
+  Monza
+  Napoli
+  Novara
+  Padova
+  Parma
+  Pavia
+  Perugia
+  Pesaro
+  Pescara
+  Piacenza
+  Pisa
+  Pistoia
+  Pordenone
+  Potenza
+  Prato
+  Ravenna
+  Reggio Emilia
+  Rieti
+  Rimini
+  Roma
+  Rovigo
+  Salerno
+  Savona
+  Siena
+  Sondrio
+  Taranto
+  Teramo
+  Terni
+  Torino
+  Trento
+  Treviso
+  Trieste
+  Udine
+  Varese
+  Venezia
+  Verbania
+  Vercelli
+  Verona
+  Vicenza
+  Viterbo
+Totale: 88
+
+Cluster 3:
+  Cagliari
+  Carbonia
+  Nuoro
+  Oristano
+  Sassari
+Totale: 5
