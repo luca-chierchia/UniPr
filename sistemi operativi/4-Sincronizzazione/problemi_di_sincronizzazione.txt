@@ -1,0 +1,32 @@
+PROBLEMA DELLA SINCRONIZZAZIONE
+                         
+                         ▼
+              Proprietà da garantire
+              ├── Mutua esclusione
+              ├── Progresso
+              └── Attesa limitata
+
+
+ LIVELLO 1 — Supporto hardware
+ ├── Barriere di memoria
+ ├── Test-and-Set
+ ├── Compare-and-Swap
+ └── Altre istruzioni atomiche
+                  
+                  ▼
+ LIVELLO 2 — Astrazioni e strumenti
+ ├── Variabili atomiche
+ ├── Spinlock
+ ├── Mutex
+ └── Semafori
+                  
+                  ▼
+ LIVELLO 3 — Costrutti di alto livello
+ ├── Monitor
+ └── Variabili di condizione
+                  
+                  ▼
+ LIVELLO 4 — Problemi classici
+ ├── Produttore-consumatore
+ ├── Lettori-scrittori
+ └── Filosofi a cena
