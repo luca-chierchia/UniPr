@@ -1,0 +1,76 @@
+// Variabile globale condivisa tra N processi.
+//
+// 0 = lock disponibile.
+// 1 = lock occupato.
+
+int lock = 0;
+
+
+// Primitiva hardware atomica Compare-and-Swap.
+//
+// value     = indirizzo della variabile condivisa.
+// expected  = valore atteso.
+// new_value = nuovo valore da assegnare.
+//
+// Il seguente codice rappresenta il comportamento
+// logico della primitiva.
+
+int compare_and_swap(int *value, int expected, int new_value)
+{
+    // Memorizza il valore precedente.
+    int old_value = *value;
+
+    // Modifica la variabile soltanto se il suo valore
+    // coincide con quello atteso.
+    if (*value == expected)
+        *value = new_value;
+
+    // Restituisce il valore precedente.
+    return old_value;
+}
+
+
+void acquire()
+{
+    // Si tenta di modificare atomicamente il lock
+    // dal valore 0 al valore 1.
+    //
+    // CASO 1: lock = 0
+    //
+    // Il valore del lock coincide con expected.
+    // CAS imposta il lock a 1 e restituisce 0.
+    //
+    // while (0 != 0) => false
+    //
+    // Il processo supera il ciclo e acquisisce il lock.
+    //
+    // CASO 2: lock = 1
+    //
+    // Il valore del lock non coincide con expected.
+    // CAS non modifica il lock e restituisce 1.
+    //
+    // while (1 != 0) => true
+    //
+    // Il processo rimane in attesa attiva.
+
+    while (compare_and_swap(&lock, 0, 1) != 0)
+        ;
+
+    // DIFFERENZA RISPETTO ALLA FUNZIONE CLASSICA:
+    //
+    // Il confronto e l'eventuale modifica del lock
+    // costituiscono un'unica operazione atomica.
+    //
+    // Soltanto un processo può effettuare con successo
+    // la transizione del lock da 0 a 1.
+    //
+    // Viene così garantita la mutua esclusione.
+}
+
+
+void release()
+{
+    // Rilascia il lock, permettendo a uno dei processi
+    // in attesa di acquisirlo mediante CAS.
+    lock = 0;
+}

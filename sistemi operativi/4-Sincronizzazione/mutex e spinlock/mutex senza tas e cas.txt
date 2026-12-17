@@ -1,0 +1,47 @@
+// Variabile globale condivisa tra N processi.
+//
+// true  = lock disponibile.
+// false = lock occupato.
+
+bool available = true;
+
+
+void acquire()
+{
+    // Il processo rimane in attesa attiva
+    // finché il lock non risulta disponibile.
+    while (!available)
+        ;
+
+    // Acquisizione del lock.
+    available = false;
+
+    // PROBLEMA:
+    // La verifica della disponibilità e l'acquisizione
+    // del lock sono due operazioni distinte.
+    //
+    // Un processo P0 potrebbe superare il ciclo while
+    // ed essere sospeso prima di impostare available
+    // a false.
+    //
+    // Un secondo processo P1 potrebbe quindi trovare
+    // available ancora a true, acquisire il lock
+    // ed entrare nella sezione critica.
+    //
+    // Quando P0 riprende la propria esecuzione,
+    // acquisisce anch'esso il lock ed entra.
+    //
+    // Si verifica una race condition che comporta
+    // la violazione della mutua esclusione.
+    //
+    // È quindi necessario rendere atomica l'intera
+    // operazione di verifica e acquisizione del lock,
+    // utilizzando primitive come TAS oppure CAS.
+}
+
+
+void release()
+{
+    // Rende nuovamente disponibile il lock.
+    available = true;
+}

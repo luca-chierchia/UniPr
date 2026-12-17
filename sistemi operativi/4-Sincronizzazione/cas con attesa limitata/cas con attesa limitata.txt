@@ -1,0 +1,136 @@
+// Numero di processi concorrenti
+#define N 5
+
+// 0 = lock libero
+// 1 = lock occupato
+int lock = 0;
+
+// waiting[i] = true  -> Pi richiede l'accesso
+// waiting[i] = false -> Pi non è in attesa oppure
+//                      ha ricevuto l'autorizzazione
+bool waiting[N] = {false};
+
+
+// L'intera funzione rappresenta un'operazione atomica.
+int compare_and_swap(int *value, int expected, int new_value)
+{
+    // Memorizza il valore precedente della variabile.
+    int old_value = *value;
+
+    // Modifica la variabile soltanto se il suo valore
+    // coincide con quello atteso.
+    if (*value == expected)
+        *value = new_value;
+
+    // Restituisce il valore precedente.
+    return old_value;
+}
+
+// Variabili locali al processo Pi.
+//
+// i   = identificativo del processo corrente.
+// j   = indice utilizzato per la scansione circolare.
+// key = valore restituito dalla primitiva CAS.
+
+int j;
+int key;
+
+do {
+
+    /* ======== SEZIONE DI INGRESSO ======== */
+
+    // Il processo manifesta la propria intenzione
+    // di entrare nella sezione critica.
+    waiting[i] = true;
+
+    // Inizialmente il processo non possiede il lock.
+    key = 1;
+
+    // Il processo rimane in attesa attiva finché:
+    // 1. Risulta ancora in attesa (waiting[i] == true).
+    // 2. Non ha acquisito il lock mediante CAS (key == 1).
+    while (waiting[i] && key == 1)
+        key = compare_and_swap(&lock, 0, 1);
+
+    // Il processo può uscire dal ciclo in due modi:
+    //
+    // key == 0:
+    // Ha acquisito direttamente il lock mediante CAS.
+    //
+    // waiting[i] == false:
+    // Un altro processo gli ha ceduto direttamente
+    // il diritto di accesso alla sezione critica.
+    // In questo caso il lock rimane impostato a 1.
+
+    // Il processo è stato autorizzato a entrare,
+    // pertanto non deve più risultare in attesa.
+    waiting[i] = false;
+
+
+    /* ======== SEZIONE CRITICA ======== */
+
+    // Accesso e manipolazione delle risorse condivise.
+
+
+    /* ======== SEZIONE DI USCITA ======== */
+
+    // Inizia la scansione dal processo successivo a Pi.
+    // L'operatore modulo consente di scorrere
+    // l'array waiting in maniera circolare.
+    j = (i + 1) % N;
+
+    // Continua la scansione finché:
+    // 1. Non è stato completato un giro dell'array.
+    // 2. Il processo esaminato non è in attesa.
+    while ((j != i) && !waiting[j])
+        j = (j + 1) % N;
+
+    // Al termine del ciclo esistono due possibilità.
+
+    if (j == i) {
+
+        // È stato completato un intero giro dell'array
+        // senza trovare altri processi in attesa.
+        // Il lock può quindi essere liberato.
+        lock = 0;
+
+    } else {
+
+        // È stato individuato il prossimo processo
+        // in attesa di entrare nella sezione critica.
+        //
+        // Impostando waiting[j] = false, Pj potrà
+        // superare il proprio ciclo di attesa.
+        waiting[j] = false;
+
+        // ATTENZIONE:
+        // Il lock NON viene impostato a 0.
+        //
+        // Il diritto di accesso viene trasferito
+        // direttamente a Pj, impedendo agli altri
+        // processi di acquisire il lock prima di lui.
+        //
+        // Questo meccanismo, insieme alla scansione
+        // circolare, garantisce l'attesa limitata.
+    }
+
+
+    /* ======== SEZIONE NON CRITICA ======== */
+
+    // Operazioni che non richiedono la protezione del lock.
+
+
+Proprietà garantite
+Proprietà	Garantita	Motivazione
+Mutua esclusione Sì		Atomicità di CAS e trasferimento esclusivo del diritto di accesso.
+Progresso	Sì		Il processo uscente libera il lock oppure autorizza un processo in attesa.
+Attesa limitata	Sì		La scansione circolare impedisce che un processo venga preceduto indefinitamente.
+Assenza di starvation	Sì	Ogni processo in attesa riceve prima o poi l'autorizzazione.
+
+
+Un processo può essere preceduto al massimo da N − 1 accessi degli altri processi.
+
+La soluzione utilizza ancora l'attesa attiva (busy waiting) e supporta N processi.
+
+Nota: si tratta di pseudocodice didattico, non di codice C/C++ direttamente utilizzabile in un ambiente concorrente. Le proprietà indicate presuppongono accessi atomici alle variabili condivise, consistenza sequenziale della memoria e avanzamento dei processi.
+} while (true);

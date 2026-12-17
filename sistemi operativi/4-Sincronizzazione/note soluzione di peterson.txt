@@ -1,0 +1,59 @@
+Il principio di Peterson è una soluzione software adatta a due 2 processi, risolve i 3 requisiti fondamentali della sincronizzazione: mutua esclusione, progresso ed attesa limitata.
+
+Si utilizzano come dati ausiliari :
+	un tipo interno chiamato turn: int turn = j // dove j = 1- i
+	un array di booleani di dimensione 2 : bool flag[2] = {false,false}
+	
+// CODICE PETERSON
+do {
+    flag[i] = true;
+    turn = j;
+
+    while (flag[j] && turn == j)
+        ;
+
+    /* Sezione critica */
+
+    flag[i] = false;
+
+    /* Sezione non critica */
+
+} while (true);
+// FINE CODICE PETERSON
+
+nizialmente entrambi i flag sono false, perché nessun processo ha ancora richiesto l'accesso alla sezione critica.
+
+Il valore iniziale di turn è irrilevante, perché ogni processo lo imposta prima di verificare la condizione di attesa.
+
+// PROCESSO P0
+flag[0] = true;
+turn = 1;
+
+while (flag[1] && turn == 1)
+    ;
+
+/* Sezione critica */
+
+flag[0] = false;
+// FINE CODICE PROCESSO P0
+
+// PROCESSO P1
+
+flag[1] = true;
+turn = 0;
+
+while (flag[0] && turn == 0)
+    ;
+
+/* Sezione critica */
+
+flag[1] = false;
+// FINE CODICE PROCESSO P1
+
+Il principio di Peterson consiste nel fatto che ogni processo, quando richiede l'accesso, concede volontariamente la precedenza all'altro.
+
+In caso di contesa, l'ultimo processo che scrive nella variabile turn concede la precedenza all'altro processo e rimane in attesa.
+
+Se invece non c'è contesa, il valore di turn è irrilevante.
+
+Non interpretare quindi turn come un turno obbligatorio, ma come una variabile utilizzata per risolvere la contesa. Peterson non impone un'alternanza rigida: P0 potrebbe entrare anche cento volte consecutive se P1 non richiedesse mai l'accesso.

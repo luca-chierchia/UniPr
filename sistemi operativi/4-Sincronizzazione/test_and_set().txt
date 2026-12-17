@@ -1,0 +1,65 @@
+## Test-and-Set (TAS)
+
+La primitiva hardware `test_and_set()` permette di leggere il valore precedente di una variabile condivisa e impostarla a `true` mediante un'unica operazione atomica.
+
+### Pseudocodice della primitiva
+
+```c
+bool test_and_set(bool *target)
+{
+    bool old_value = *target;
+    *target = true;
+    return old_value;
+}
+```
+
+L'atomicità è fondamentale: senza di essa, due processi potrebbero leggere contemporaneamente il valore `false` ed entrare entrambi nella sezione critica.
+
+### Soluzione al problema della sezione critica
+
+Variabile condivisa:
+
+```c
+bool lock = false;
+```
+
+Codice eseguito da ciascun processo:
+
+```c
+do {
+    while (test_and_set(&lock))
+        ;
+
+    /* Sezione critica */
+
+    lock = false;
+
+    /* Sezione non critica */
+
+} while (true);
+```
+
+### Funzionamento
+
+- Se `lock = false`, TAS restituisce `false` e imposta il lock a `true`, consentendo l'ingresso nella sezione critica.
+- Se `lock = true`, TAS restituisce `true` e il processo rimane in attesa attiva (*busy waiting*).
+- All'uscita dalla sezione critica, il processo rilascia il lock impostandolo a `false`.
+
+Mutua esclusione — Corretta
+Il primo processo che acquisisce il lock imposta la variabile condivisa a true. Finché non termina la sezione critica e rilascia il lock, nessun altro processo può acquisirlo.
+
+Attesa limitata — Corretta
+Non esiste un criterio che stabilisca l'ordine di acquisizione del lock da parte dei processi in attesa. Un processo potrebbe essere continuamente preceduto dagli altri, incorrendo nella starvation.
+
+Atomicità — Corretta
+Più precisamente, se TAS non fosse atomica, due processi potrebbero leggere entrambi il valore false prima che uno dei due imposti il lock a true.
+
+Entrambi otterrebbero quindi false come valore restituito ed entrerebbero nella sezione critica, violando la mutua esclusione.
+Riepilogo delle proprietà
+Proprietà	Garantita
+Mutua esclusione	Sì
+Progresso	Sì, nelle normali ipotesi di esecuzione
+Attesa limitata	No
+Assenza di starvation	No
+Supporto a N processi	Sì
+Attesa attiva	Sì

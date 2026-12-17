@@ -1,0 +1,65 @@
+// Variabile globale condivisa tra N processi.
+//
+// false = lock disponibile.
+// true  = lock occupato.
+
+bool lock = false;
+
+
+// Primitiva hardware atomica Test-and-Set.
+//
+// Il seguente codice rappresenta il comportamento
+// logico della primitiva, non una sua implementazione
+// atomica effettiva in linguaggio C.
+
+bool test_and_set(bool *target)
+{
+    // Memorizza il valore precedente del lock.
+    bool old_value = *target;
+
+    // Imposta incondizionatamente il lock a true.
+    *target = true;
+
+    // Restituisce il valore precedente del lock.
+    return old_value;
+}
+
+
+void acquire()
+{
+    // La primitiva TAS viene invocata ripetutamente
+    // finché restituisce true.
+    //
+    // CASO 1: lock = false
+    //
+    // TAS restituisce false e imposta lock a true.
+    // La condizione del while risulta falsa.
+    // Il processo acquisisce il lock e termina acquire().
+    //
+    // CASO 2: lock = true
+    //
+    // TAS restituisce true e il lock rimane occupato.
+    // Il processo continua a eseguire il ciclo while
+    // effettuando un'attesa attiva (busy waiting).
+
+    while (test_and_set(&lock))
+        ;
+
+    // DIFFERENZA RISPETTO ALLA FUNZIONE CLASSICA:
+    //
+    // La primitiva TAS rende indivisibili la lettura
+    // del valore precedente e la modifica del lock.
+    //
+    // Due processi non possono quindi leggere entrambi
+    // il valore false prima che il lock venga occupato.
+    //
+    // Viene così garantita la mutua esclusione.
+}
+
+
+void release()
+{
+    // Il processo che ha acquisito il lock lo rilascia
+    // dopo aver terminato la propria sezione critica.
+    lock = false;
+}
