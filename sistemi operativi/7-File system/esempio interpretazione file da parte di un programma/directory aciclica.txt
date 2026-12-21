@@ -1,0 +1,86 @@
+Grafo aciclico
+Supponiamo di avere due progetti universitari che utilizzano lo stesso file contenente una libreria C++.
+              universita/
+                   |
+        +----------+----------+
+        |                     |
+    progetto_A/           progetto_B/
+        |                     |
+        | utils.hpp           | utils.hpp
+        |                     |
+        +----------+----------+
+                   |
+                   v
+             +-----------+
+             | Inode 150 |
+             | Count: 2  |
+             +-----+-----+
+                   |
+                   v
+             Contenuto file
+
+Abbiamo due percorsi differenti che identificano lo stesso file:
+universita/progetto_A/utils.hpp
+universita/progetto_B/utils.hpp
+
+Il nodo corrispondente al file possiede due riferimenti entranti, ma non esiste alcun ciclo.
+Esempio pratico su Linux
+Crea due directory:
+mkdir -p ~/test-grafi/progetto_A
+mkdir -p ~/test-grafi/progetto_B
+cd ~/test-grafi
+
+Crea un file:
+echo "Libreria condivisa" > progetto_A/utils.hpp
+
+Crea un hard link nella seconda directory:
+ln progetto_A/utils.hpp progetto_B/utils.hpp
+
+Visualizza gli inode:
+ls -li progetto_A/ progetto_B/
+
+Otterrai un risultato simile a questo:
+progetto_A/:
+150 -rw-rw-r-- 2 luca luca 20 utils.hpp
+
+progetto_B/:
+150 -rw-rw-r-- 2 luca luca 20 utils.hpp
+
+Potrai osservare che:
+- I due file possiedono lo stesso numero di inode.
+- Il contatore degli hard link è pari a 2.
+- I dati sono condivisi.
+Prova a modificare il file:
+echo "Nuova funzione" >> progetto_A/utils.hpp
+
+E leggi il contenuto attraverso l'altro percorso:
+cat progetto_B/utils.hpp
+
+Vedrai anche la modifica appena effettuata.
+Grafo aciclico con directory condivisa
+Possiamo ottenere una struttura analoga utilizzando un collegamento simbolico a una directory.
+                universita/
+                     |
+       +-------------+-------------+
+       |             |             |
+   progetto_A/   progetto_B/    librerie/
+       |             |             |
+       |             |             +-- utils.hpp
+       |             |             ^
+       |             +-------------+
+       |                symlink    |
+       +---------------------------+
+          symlink
+
+In Linux questa condivisione avviene mediante riferimenti indiretti, non mediante hard link alle directory.
+mkdir librerie
+touch librerie/utils.hpp
+
+ln -s ../librerie progetto_A/librerie
+ln -s ../librerie progetto_B/librerie
+
+Entrambi i progetti possono accedere alla stessa directory:
+progetto_A/librerie/utils.hpp
+progetto_B/librerie/utils.hpp
+
+Anche in questo caso, seguendo i collegamenti, non si formano cicli.

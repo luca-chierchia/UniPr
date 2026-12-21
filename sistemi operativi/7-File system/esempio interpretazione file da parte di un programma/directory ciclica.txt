@@ -1,0 +1,81 @@
+Grafo ciclico
+Supponiamo invece di avere una directory contenente un collegamento simbolico a una propria directory antenata.
+          +------------------+
+          |                  |
+          v                  |
+     +-----------+           |
+     |     A     |           |
+     +-----+-----+           |
+           |                 |
+           v                 |
+     +-----------+           |
+     |     B     |           |
+     +-----+-----+           |
+           |                 |
+           v                 |
+     +-----------+           |
+     |     C     |           |
+     +-----+-----+           |
+           |                 |
+           +-----------------+
+                symlink
+
+Esiste il seguente ciclo:
+A -> B -> C -> A
+
+Esempio pratico su Linux
+Crea la gerarchia:
+mkdir -p ~/test-grafi/A/B/C
+cd ~/test-grafi
+
+All'interno di C crea un collegamento simbolico verso A:
+ln -s ../.. A/B/C/ritorno
+
+La struttura risultante sarà:
+A/
+└── B/
+    └── C/
+        └── ritorno -> ../..
+
+Il collegamento ritorno conduce nuovamente alla directory A.
+
+Puoi quindi costruire percorsi come:
+A/B/C/ritorno/
+A/B/C/ritorno/B/C/ritorno/
+A/B/C/ritorno/B/C/ritorno/B/C/ritorno/
+
+Tutti questi percorsi conducono alla stessa directory A, attraversando ripetutamente il ciclo.
+
+Puoi verificarlo osservando il numero di inode della destinazione:
+ls -idL A
+ls -idL A/B/C/ritorno
+ls -idL A/B/C/ritorno/B/C/ritorno
+
+Otterrai lo stesso numero di inode.
+Perché il grafo ciclico è problematico?
+Ricollegandoci ad Algoritmi e Strutture Dati, immagina un algoritmo DFS che attraversa ricorsivamente il file system senza controllare i nodi già visitati.
+DFS(A)
+  DFS(B)
+    DFS(C)
+      DFS(A)
+        DFS(B)
+          DFS(C)
+            DFS(A)
+              ...
+
+L'algoritmo non riuscirebbe a terminare autonomamente.
+
+Linux e le utility progettate correttamente adottano meccanismi per gestire queste situazioni, come il rilevamento dei cicli, la limitazione della risoluzione dei collegamenti simbolici o la scelta di non seguirli.
+Confronto grafico
+        ALBERO             GRAFO ACICLICO        GRAFO CICLICO
+
+          A                      A                     A <---+
+         / \                    / \                    |     |
+        B   C                  B   C                   B     |
+        |   |                   \ /                    |     |
+        D   E                    D                     C ----+
+
+    Un solo genitore       Più genitori          Presenza di cicli
+    per ogni nodo          Nessun ciclo
+
+La differenza fondamentale non è quindi la presenza di riferimenti multipli, ma la possibilità, seguendo gli archi del grafo, di ritornare a un nodo precedentemente attraversato.
