@@ -1,0 +1,147 @@
+Esattamente, il concetto che stai cercando di comprendere è quello dell'incapsulamento annidato, ma occorre correggere leggermente la terminologia:
+- Header IP: è l'intestazione IPv4, non l'intero datagramma IP.
+- Header TCP: è l'intestazione TCP, non l'intero segmento TCP.
+- Dati applicativi: possono contenere un messaggio HTTP, comprensivo della sua intestazione e dell'eventuale corpo del messaggio.
+Quindi, effettuando un esploso dell'intero datagramma IPv4, otteniamo la seguente struttura.
+Datagramma IPv4 – Vista esplosa
++-------------------------------------------------------------+
+|                     DATAGRAMMA IPv4                         |
++-------------------------------------------------------------+
+|                                                             |
+|  HEADER IPv4 (20-60 byte)                                    |
+|  +-------+-------+--------------+------------------------+  |
+|  |Version|  IHL  |   DSCP/ECN   |      Total Length      |  |
+|  +-------+-------+--------------+------+-----------------+  |
+|  |        Identification        |Flags | Fragment Offset |  |
+|  +---------------+--------------+------+-----------------+  |
+|  |      TTL      | Protocol = 6 |    Header Checksum     |  |
+|  +---------------+--------------+------------------------+  |
+|  |                    Source IP Address                  |  |
+|  +-------------------------------------------------------+  |
+|  |                 Destination IP Address                |  |
+|  +-------------------------------------------------------+  |
+|  |                   Options + Padding                   |  |
+|  +-------------------------------------------------------+  |
+|                                                             |
++-------------------------------------------------------------+
+|                                                             |
+|  PAYLOAD IPv4 (Segmento TCP)                                 |
+|  +-------------------------------------------------------+  |
+|  |                                                       |  |
+|  | HEADER TCP (20-60 byte)                               |  |
+|  | +------------------------+--------------------------+ |  |
+|  | |      Source Port       |     Destination Port     | |  |
+|  | +------------------------+--------------------------+ |  |
+|  | |                  Sequence Number                  | |  |
+|  | +---------------------------------------------------+ |  |
+|  | |               Acknowledgment Number               | |  |
+|  | +-------+--------+-------+--------------------------+ |  |
+|  | |Offset |Reserved| Flags |       Window Size        | |  |
+|  | +-------+--------+-------+--------------------------+ |  |
+|  | |        Checksum        |      Urgent Pointer      | |  |
+|  | +------------------------+--------------------------+ |  |
+|  | |                 Options + Padding                 | |  |
+|  | +---------------------------------------------------+ |  |
+|  |                                                       |  |
+|  +-------------------------------------------------------+  |
+|  |                                                       |  |
+|  | PAYLOAD TCP (Dati applicativi)                         |  |
+|  | +---------------------------------------------------+ |  |
+|  | |                                                   | |  |
+|  | | MESSAGGIO HTTP                                    | |  |
+|  | |                                                   | |  |
+|  | | GET /index.html HTTP/1.1                          | |  |
+|  | | Host: example.com                                 | |  |
+|  | | User-Agent: Mozilla/5.0                           | |  |
+|  | | Accept: text/html                                 | |  |
+|  | | Connection: close                                 | |  |
+|  | |                                                   | |  |
+|  | | [Eventuale corpo del messaggio HTTP]              | |  |
+|  | |                                                   | |  |
+|  | +---------------------------------------------------+ |  |
+|  |                                                       |  |
+|  +-------------------------------------------------------+  |
+|                                                             |
++-------------------------------------------------------------+
+Rappresentazione gerarchica
+Lo stesso datagramma può essere rappresentato attraverso una struttura ad albero:
+Datagramma IPv4
+|
++-- Header IPv4
+|   |
+|   +-- Version
+|   +-- IHL
+|   +-- DSCP / ECN
+|   +-- Total Length
+|   +-- Identification
+|   +-- Flags
+|   +-- Fragment Offset
+|   +-- TTL
+|   +-- Protocol
+|   +-- Header Checksum
+|   +-- Source Address
+|   +-- Destination Address
+|   +-- Options
+|   +-- Padding
+|
++-- Payload IPv4 (Segmento TCP)
+    |
+    +-- Header TCP
+    |   |
+    |   +-- Source Port
+    |   +-- Destination Port
+    |   +-- Sequence Number
+    |   +-- Acknowledgment Number
+    |   +-- Data Offset
+    |   +-- Reserved
+    |   +-- Flags
+    |   +-- Window Size
+    |   +-- Checksum
+    |   +-- Urgent Pointer
+    |   +-- Options
+    |   +-- Padding
+    |
+    +-- Payload TCP (Messaggio HTTP)
+        |
+        +-- Request Line
+        +-- Header Fields
+        +-- Riga vuota
+        +-- Message Body (eventuale)
+Rappresentazione della disposizione in memoria
+Nonostante la rappresentazione gerarchica, il datagramma è concretamente una sequenza lineare di byte.
+
+Supponiamo di avere un header IPv4 e un header TCP entrambi privi di opzioni.
+Byte 0            20             40
+     |             |              |
+     v             v              v
+     +-------------+--------------+---------------------+
+     | Header IPv4 |  Header TCP  |   Messaggio HTTP    |
+     +-------------+--------------+---------------------+
+     |   20 byte   |   20 byte    |   Dimensione var.   |
+                   |                                    |
+                   +---------- Segmento TCP ------------+
+                   +----------- Payload IP -------------+
+     |                                                  |
+     +--------------- Datagramma IPv4 ------------------+
+Come vengono individuate le singole parti?
+Questa struttura permette anche di comprendere l'utilità di alcuni campi delle intestazioni.
+Campo	Valore di esempio	Significato
+IPv4: IHL	5	L'header IP termina dopo 20 byte.
+IPv4: Protocol	6	Il payload IP contiene TCP.
+IPv4: Total Length	1000	Il datagramma IP occupa complessivamente 1000 byte.
+TCP: Data Offset	5	L'header TCP termina dopo 20 byte.
+TCP: Destination Port	80	Il segmento è destinato alla porta convenzionale di un server HTTP.
+Il destinatario può quindi interpretare progressivamente la sequenza di byte, individuando le intestazioni e i rispettivi payload.
+
+Precisazione: nell'esempio abbiamo supposto che il datagramma IPv4 non sia frammentato e che il messaggio HTTP sia interamente contenuto in un singolo segmento TCP. Nella realtà, un messaggio HTTP può essere distribuito su più segmenti TCP.
+
+Il concetto fondamentale da ricordare è:
+Datagramma IP = Header IP + Payload IP
+
+Payload IP    = Segmento TCP
+
+Segmento TCP  = Header TCP + Payload TCP
+
+Payload TCP   = Dati applicativi
+
+Dati applicativi = Messaggio HTTP (nell'esempio)

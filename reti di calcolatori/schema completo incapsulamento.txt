@@ -1,0 +1,243 @@
+Prendiamo come esempio una comunicazione che utilizza HTTP, TCP, IPv4 ed Ethernet.
+
+Ogni livello riceve l'unità dati del livello superiore, la considera come proprio payload e aggiunge le informazioni di controllo necessarie a svolgere le proprie funzionalità.
+
+Livello 5 - Applicazione (HTTP)
+
++-------------+---------------------+
+| Header HTTP |     Dati HTTP       |
++-------------+---------------------+
+|         Messaggio HTTP            |
+
+
+Livello 4 - Trasporto (TCP)
+
++------------+-------------+---------------------+
+| Header TCP | Header HTTP |     Dati HTTP       |
++------------+-------------+---------------------+
+             |           Payload TCP             |
+|                 Segmento TCP                   |
+
+
+Livello 3 - Rete (IPv4)
+
++-----------+------------+-------------+---------------------+
+| Header IP | Header TCP | Header HTTP |     Dati HTTP       |
++-----------+------------+-------------+---------------------+
+            |                  Payload IP                    |
+|                      Datagramma IP                         |
+
+
+Livello 2 - Data Link (Ethernet)
+
++-----------+-----------+------------+-------------+-----------+-----+
+| Header L2 | Header IP | Header TCP | Header HTTP | Dati HTTP | FCS |
++-----------+-----------+------------+-------------+-----------+-----+
+            |                    Payload L2                   |
+|                          Frame Ethernet                           |
+
+
+Livello 1 - Fisico
+
+011010101101010101001010110101001010101101010101010101010101010101...
+
+Nel diagramma, per semplicità, si assume che l'intero messaggio HTTP possa essere contenuto in un singolo segmento TCP e che non sia necessaria la frammentazione IP.	
+
+2. Espansione dei singoli protocolli
+Livello applicazione – HTTP
+Il protocollo HTTP definisce la struttura dei messaggi scambiati tra client e server.
++------------------------------------------------+
+| Request Line                                   |
+| GET /index.html HTTP/1.1                       |
++------------------------------------------------+
+| Header Fields                                  |
+| Host: example.com                              |
+| User-Agent: Mozilla/5.0                        |
+| Accept: text/html                              |
++------------------------------------------------+
+| Riga vuota                                     |
++------------------------------------------------+
+| Message Body (eventuale)                       |
++------------------------------------------------+
+
+HTTP/1.1 utilizza una struttura testuale e non possiede un'intestazione binaria di dimensione fissa come IPv4 o TCP.
+Livello trasporto – TCP
+ 0              8              16             24             31
+ +------------------------------+------------------------------+
+ |         Source Port          |       Destination Port       |
+ +------------------------------+------------------------------+
+ |                       Sequence Number                       |
+ +-------------------------------------------------------------+
+ |                    Acknowledgment Number                    |
+ +--------+--------+------------+------------------------------+
+ | Offset |Reserved|   Flags    |         Window Size          |
+ +--------+--------+------------+------------------------------+
+ |           Checksum           |        Urgent Pointer        |
+ +------------------------------+------------------------------+
+ |                      Options + Padding                      |
+ +-------------------------------------------------------------+
+ |                                                             |
+ |                         Payload TCP                         |
+ |                       (Messaggio HTTP)                      |
+ |                                                             |
+ +-------------------------------------------------------------+
+
+I principali campi sono:
+Campo	Funzione
+Source Port	Identifica la porta del processo sorgente.
+Destination Port	Identifica la porta del processo destinatario.
+Sequence Number	Identifica la posizione dei dati nel flusso TCP.
+Acknowledgment Number	Indica il prossimo byte atteso.
+Data Offset	Indica la dimensione dell'header TCP.
+Flags	Controllano la connessione, ad esempio SYN, ACK, FIN.
+Window Size	Gestisce il controllo di flusso.
+Checksum	Permette di rilevare errori.
+Urgent Pointer	Indica la posizione dei dati urgenti, quando previsto.
+Options	Funzionalità aggiuntive.
+Dimensione dell'header TCP: da 20 a 60 byte.
+Livello rete – IPv4
+ 0              8              16             24             31
+ +-------+-------+--------------+------------------------------+
+ |Version|  IHL  |   DSCP/ECN   |         Total Length         |
+ +-------+-------+--------------+------+-----------------------+
+ |        Identification        |Flags |    Fragment Offset    |
+ +---------------+--------------+------+-----------------------+
+ |      TTL      |   Protocol   |       Header Checksum        |
+ +---------------+--------------+------------------------------+
+ |                       Source Address                        |
+ +-------------------------------------------------------------+
+ |                     Destination Address                     |
+ +-------------------------------------------------------------+
+ |                      Options + Padding                      |
+ +-------------------------------------------------------------+
+ |                                                             |
+ |                         Payload IP                          |
+ |                       (Segmento TCP)                        |
+ |                                                             |
+ +-------------------------------------------------------------+
+
+I principali campi sono:
+Campo	Funzione
+Version	Identifica la versione del protocollo IP.
+IHL	Indica la dimensione dell'header IPv4.
+DSCP/ECN	Classificazione del traffico e segnalazione della congestione.
+Total Length	Dimensione complessiva del datagramma.
+Identification	Identificazione dei frammenti.
+Flags	Controllo della frammentazione.
+Fragment Offset	Posizione del frammento nel datagramma originario.
+TTL	Limita il numero di salti.
+Protocol	Identifica il protocollo contenuto nel payload.
+Header Checksum	Controllo degli errori nell'intestazione.
+Source Address	Indirizzo IP sorgente.
+Destination Address	Indirizzo IP destinatario.
+Options	Funzionalità aggiuntive.
+Padding	Allineamento dell'intestazione.
+Dimensione dell'header IPv4: da 20 a 60 byte.
+Livello Data Link – Ethernet II
++--------------------------+
+|     Destination MAC      | 6 byte
++--------------------------+
+|        Source MAC        | 6 byte
++--------------------------+
+|        EtherType         | 2 byte
++--------------------------+
+|                          |
+|         Payload          | 46 - 1500 byte
+|      (Datagramma IP      | padding se necessario
+|       ed eventuale pad)  |
+|                          |
++--------------------------+
+|           FCS            | 4 byte
++--------------------------+
+
+Campo	Funzione
+Destination MAC	Indirizzo fisico del destinatario sul collegamento locale.
+Source MAC	Indirizzo fisico del mittente sul collegamento locale.
+EtherType	Identifica il protocollo incapsulato nel frame.
+Payload	Contiene il datagramma IP o un'altra unità dati.
+FCS	Permette di rilevare errori nella trama mediante CRC.
+Dimensione dell'header Ethernet II: 14 byte, senza eventuali tag VLAN.
+
+Dimensione del frame Ethernet II: da 64 a 1518 byte, senza considerare preambolo e SFD.
+3. Esempio concreto di incapsulamento
+Supponiamo di dover trasmettere un messaggio HTTP di 1000 byte, utilizzando TCP e IPv4 senza opzioni, attraverso una rete Ethernet.
+Applicazione:
+
++--------------------------------------+
+|          Messaggio HTTP              |
+|             1000 byte                |
++--------------------------------------+
+
+Trasporto:
+
++------------+--------------------------------------+
+| Header TCP |          Messaggio HTTP              |
+|   20 B     |             1000 B                   |
++------------+--------------------------------------+
+                    Totale: 1020 byte
+
+Rete:
+
++-----------+------------+--------------------------------------+
+| Header IP | Header TCP |          Messaggio HTTP              |
+|   20 B    |   20 B     |             1000 B                   |
++-----------+------------+--------------------------------------+
+                         Totale: 1040 byte
+
+Data Link:
+
++-----------+-----------+------------+-------------------+-----+
+| Header L2 | Header IP | Header TCP |  Messaggio HTTP   | FCS |
+|   14 B    |   20 B    |   20 B     |      1000 B       | 4 B |
++-----------+-----------+------------+-------------------+-----+
+                         Totale: 1058 byte
+
+Livello	Unità dati	Dimensione
+Applicazione	Messaggio HTTP	1000 byte
+Trasporto	Segmento TCP	1020 byte
+Rete	Datagramma IPv4	1040 byte
+Data Link	Frame Ethernet	1058 byte
+In questo esempio vengono aggiunti complessivamente 58 byte di informazioni di controllo, senza considerare l'overhead del livello fisico.
+4. Come comunicano i protocolli tra livelli differenti?
+Un aspetto particolarmente importante è comprendere come ciascun livello sappia a quale protocollo superiore consegnare il proprio payload durante la decapsulazione.
++---------------------------------------------------+
+| Ethernet                                          |
+|                                                   |
+| EtherType = 0x0800                                |
++-------------------------+-------------------------+
+                          |
+                          v
++---------------------------------------------------+
+| IPv4                                              |
+|                                                   |
+| Protocol = 6                                      |
++-------------------------+-------------------------+
+                          |
+                          v
++---------------------------------------------------+
+| TCP                                               |
+|                                                   |
+| Destination Port = 80                             |
++-------------------------+-------------------------+
+                          |
+                          v
++---------------------------------------------------+
+| Applicazione server HTTP                          |
++---------------------------------------------------+
+
+Livello	Campo utilizzato	Valori di esempio
+Data Link	EtherType	IPv4 = 0x0800, IPv6 = 0x86DD, ARP = 0x0806
+Rete	Protocol	TCP = 6, UDP = 17, ICMP = 1
+Trasporto	Porta di destinazione	HTTP = 80, HTTPS = 443, SSH = 22
+Le porte identificano gli endpoint di trasporto associati ai processi applicativi. I numeri riportati sono quelli convenzionalmente utilizzati dai rispettivi servizi.
+5. Riepilogo degli indirizzi utilizzati
+Ogni livello utilizza informazioni di indirizzamento differenti, perché svolge una funzione differente.
+Livello	Identificatore	Dimensione	Scopo
+Data Link	Indirizzo MAC	48 bit	Raggiungere il prossimo nodo sul collegamento locale.
+Rete	Indirizzo IPv4	32 bit	Raggiungere la destinazione attraverso più reti.
+Trasporto	Numero di porta	16 bit	Identificare un endpoint di trasporto.
+Data Link  -->  Qual è il prossimo nodo da raggiungere?
+Rete       -->  Qual è la destinazione IP finale?
+Trasporto  -->  A quale endpoint applicativo consegnare i dati?
+
+Questa è una delle principali ragioni per cui esistono più intestazioni: ciascuna contiene le informazioni necessarie al proprio livello per svolgere una funzione specifica, indipendentemente dalle funzionalità degli altri livelli.
