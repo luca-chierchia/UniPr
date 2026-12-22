@@ -1,0 +1,86 @@
+LIVELLO DI TRASPORTO
+│
+├── Scopo
+│   ├── Comunicazione tra processi
+│   ├── Comunicazione logica end-to-end
+│   └── Astrazione dal livello di rete
+│
+├── Indirizzamento
+│   ├── Porte
+│   ├── Socket
+│   ├── Multiplexing
+│   └── Demultiplexing
+│
+├── Segmentazione
+│   ├── MSS
+│   ├── MTU
+│   └── Path MTU Discovery
+│
+├── Modello client/server
+│   ├── Berkeley Socket Library
+│   ├── socket()
+│   ├── bind()
+│   ├── listen()
+│   ├── accept()
+│   └── connect()
+│
+├── UDP
+│   ├── Connectionless
+│   ├── Datagrammi
+│   ├── Header di 8 byte
+│   └── Consegna non garantita
+│
+└── TCP
+    │
+    ├── Caratteristiche
+    │   ├── Affidabile
+    │   ├── Connection-oriented
+    │   ├── Full-duplex
+    │   └── Flusso di byte
+    │
+    ├── Gestione della connessione
+    │   ├── Three-Way Handshake
+    │   ├── Chiusura FIN / ACK
+    │   └── Macchina a stati
+    │
+    ├── Affidabilità
+    │   ├── Sequence Number
+    │   ├── Acknowledgement Number
+    │   ├── Ritrasmissione
+    │   ├── Go-Back-N
+    │   ├── Ripetizione selettiva
+    │   └── SACK
+    │
+    ├── Controllo di flusso
+    │   ├── Buffer di trasmissione
+    │   ├── Buffer di ricezione
+    │   ├── Sliding Window
+    │   ├── rwnd
+    │   └── Window Scale
+    │
+    ├── Header TCP
+    │   ├── Porte
+    │   ├── SEQ / ACK
+    │   ├── HLEN
+    │   ├── Flags
+    │   ├── Window
+    │   ├── Checksum
+    │   └── Opzioni
+    │
+    ├── Ottimizzazioni
+    │   ├── Fast Retransmission
+    │   ├── Delayed ACK
+    │   ├── ACK cumulativi
+    │   ├── Algoritmo di Nagle
+    │   └── Soluzione di Clark
+    │
+    ├── Timer
+    │   ├── RTT e RTO
+    │   ├── Algoritmo di Jacobson
+    │   ├── Algoritmo di Karn
+    │   ├── Persistenza
+    │   ├── TIME_WAIT
+    │   └── Keepalive
+    │
+    └── Controllo della congestione
+        └── Secondo PDF del professore

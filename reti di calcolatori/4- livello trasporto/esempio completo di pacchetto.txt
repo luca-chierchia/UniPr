@@ -1,0 +1,115 @@
+Ecco il frame Ethernet completo e continuo, assemblato dall'inizio alla fine senza interruzioni, esattamente come transita sul cavo di rete (con i 71 byte reali della richiesta HTTP, per un totale esatto di 129 byte).
+
+1. Struttura Unificata (Dall'esterno all'interno, Byte 0 → Byte 128)
+
+text
++=======================================================================================+
+
+| LIVELLO 2: FRAME ETHERNET II (Byte 0 - 13 = 14 Byte)                                  |
++---------------------------------------------------------------------------------------+
+
+| Byte 00..05 | MAC Destinazione : aa:bb:cc:11:22:33 (Router / Gateway)                 |
+| Byte 06..11 | MAC Sorgente     : 00:1a:2b:3c:4d:5e (Scheda di rete PC)                |
+| Byte 12..13 | EtherType        : 0x0800            (Payload = IPv4)                   |
++---------------------------------------------------------------------------------------+
+
+|   +===============================================================================+   |
+|   | LIVELLO 3: HEADER IPv4 (Byte 14 - 33 = 20 Byte)                               |   |
+|   +-------------------------------------------------------------------------------+   |
+|   | Byte 14     | Version: 4 (0100) | IHL: 5 (0101 -> 20 Byte)                    |   |
+|   | Byte 15     | DSCP: 0 (000000)  | ECN: 0 (00)                                 |   |
+|   | Byte 16..17 | Total Length     : 111 Byte (0x006f = 20 IP + 20 TCP + 71 HTTP) |   |
+|   | Byte 18..19 | Identification   : 0x1c46 (7238)                                |   |
+|   | Byte 20..21 | Flags: 010 (DF)   | Fragment Offset: 0 (0000000000000)          |   |
+|   | Byte 22     | Time To Live     : 64 (0x40)                                    |   |
+|   | Byte 23     | Protocol         : 6 (0x06 -> Payload = TCP)                    |   |
+|   | Byte 24..25 | Header Checksum  : 0xb1e6                                       |   |
+|   | Byte 26..29 | Source IP        : 192.168.1.15 (c0 a8 01 0f)                   |   |
+|   | Byte 30..33 | Destination IP   : 93.184.216.34 (5d b8 d8 22)                  |   |
+|   +-------------------------------------------------------------------------------+   |
+|   |   +=======================================================================+   |   |
+|   |   | LIVELLO 4: HEADER TCP (Byte 34 - 53 = 20 Byte)                        |   |   |
+|   |   +-----------------------------------------------------------------------+   |   |
+|   |   | Byte 34..35 | Source Port      : 54321 (0xd431)                       |   |   |
+|   |   | Byte 36..37 | Destination Port : 80 (0x0050)                          |   |   |
+|   |   | Byte 38..41 | Sequence Number  : 1001 (0x000003e9)                    |   |   |
+|   |   | Byte 42..45 | Ack Number       : 5001 (0x00001389)                    |   |   |
+|   |   | Byte 46     | Data Offset: 5 (20 B) | Reserved: 0000                  |   |   |
+|   |   | Byte 47     | Flags: 0x18 (CWR=0,ECE=0,URG=0,ACK=1,PSH=1,RST=0,SYN=0,FIN=0)|   |
+|   |   | Byte 48..49 | Window Size      : 65535 (0xffff)                       |   |   |
+|   |   | Byte 50..51 | Checksum         : 0x3a9f                               |   |   |
+|   |   | Byte 52..53 | Urgent Pointer   : 0 (0x0000)                           |   |   |
+|   |   +-----------------------------------------------------------------------+   |   |
+|   |   |   +===============================================================+   |   |   |
+|   |   |   | LIVELLO 7: PAYLOAD HTTP (Byte 54 - 124 = 71 Byte)             |   |   |   |
+|   |   |   +---------------------------------------------------------------+   |   |   |
+|   |   |   | GET /index.html HTTP/1.1\r\n                                  |   |   |   |
+|   |   |   | Host: esempio.it\r\n                                          |   |   |   |
+|   |   |   | User-Agent: Mozilla/5.0\r\n                                   |   |   |   |
+|   |   |   | \r\n                                                          |   |   |   |
+|   |   |   +===============================================================+   |   |   |
+|   |   +=======================================================================+   |   |
+|   +===============================================================================+   |
++---------------------------------------------------------------------------------------+
+
+| LIVELLO 2: TRAILER ETHERNET (Byte 125 - 128 = 4 Byte)                                 |
++---------------------------------------------------------------------------------------+
+
+| Byte 125..128 | FCS (CRC32)      : 0x8f4e21a0 (Controllo integrità intero frame)      |
++=======================================================================================+
+Usa il codice con cautela.
+
+2. Flusso Esadecimale Continuo (Come lo cattura Wireshark)
+
+Ecco gli esatti 129 byte consecutivi in memoria / sul cavo (16 byte per riga), con offset a sinistra e traduzione ASCII a destra:
+text
+Offset   00 01 02 03 04 05 06 07  08 09 0a 0b 0c 0d 0e 0f   ASCII
+--------------------------------------------------------------------------------
+0x0000   aa bb cc 11 22 33 00 1a  2b 3c 4d 5e 08 00 45 00   ...."3..+<M^..E.
+0x0010   00 6f 1c 46 40 00 40 06  b1 e6 c0 a8 01 0f 5d b8   .o.F@.@.......].
+0x0020   d8 22 d4 31 00 50 00 00  03 e9 00 00 13 89 50 18   .".1.P........P.
+0x0030   ff ff 3a 9f 00 00 47 45  54 20 2f 69 6e 64 65 78   ..:...GET /index
+0x0040   2e 68 74 6d 6c 20 48 54  54 50 2f 31 2e 31 0d 0a   .html HTTP/1.1..
+0x0050   48 6f 73 74 3a 20 65 73  65 6d 70 69 6f 2e 69 74   Host: esempio.it
+0x0060   0d 0a 55 73 65 72 2d 41  67 65 6e 74 3a 20 4d 6f   ..User-Agent: Mo
+0x0070   7a 69 6c 6c 61 2f 35 2e  30 0d 0a 0d 0a 8f 4e 21   zilla/5.0.....N!
+0x0080   a0                                                 .
+Usa il codice con cautela.
+
+Mappa rapida degli offset nel dump sopra:
+
+• 0x0000 – 0x000d (14 B): Header Ethernet (aa bb cc... fino a 08 00)
+• 0x000e – 0x0021 (20 B): Header IPv4 (45 00... fino a d8 22)
+• 0x0022 – 0x0035 (20 B): Header TCP (d4 31... fino a 00 00)
+• 0x0036 – 0x007c (71 B): Payload HTTP (47 45 54... fino a 0d 0a)
+• 0x007d – 0x0080 (4 B): Trailer Ethernet FCS (8f 4e 21 a0)
+
+
+
+Il concetto del "Nastro Continuo" (Serializzazione)
+
+Quando la scheda di rete trasmette il frame, legge la memoria in modo lineare (processo chiamato serializzazione):
+• Byte 00..05 (aa bb cc 11 22 33) = 6 byte × 8 bit = 48 bit (MAC Destinazione).
+• La scheda di rete sa che, per standard Ethernet II, i primi 48 bit dopo il preambolo sono sempre il MAC di destinazione, i successivi 48 bit il MAC sorgente, e i successivi 16 bit l'EtherType.
+• Non ci sono "separatori" tra un campo e l'altro: l'unico modo per sapere dove finisce l'header IP e dove inizia TCP è contare i bit (o leggere i campi di lunghezza come IHL e Data Offset).
+text
+Tempo --->
+[48 bit MAC Dst][48 bit MAC Src][16 bit Type][160 bit IP][160 bit TCP][568 bit HTTP][32 bit FCS]
+Usa il codice con cautela.
+
+2. Il limite dei 1500 Byte: MTU vs Dimensione Totale del Frame
+
+Hai centrato anche il discorso sulla MTU (Maximum Transmission Unit) di 1500 byte, con una precisazione tecnica molto utile:
+• I 1500 byte sono il Payload massimo del Frame Ethernet (cioè il limite massimo del Pacchetto IP completo: Header IP + Header TCP + Dati HTTP).
+• A questi 1500 byte si sommano comunque i 14 byte di Header Ethernet e i 4 byte di Trailer FCS, portando il frame fisico massimo standard a 1518 byte (o 1522 byte se c'è un tag VLAN 802.1Q).
+
+Come si incastrano i limiti (MTU e MSS):
+
+
+Elemento	Dimensione Standard	Note
+Frame Ethernet Totale	1518 byte	Header (14 B) + Payload IP (1500 B) + FCS (4 B)
+MTU (Pacchetto IP massimo)	1500 byte	Header IP (20 B) + Segmento TCP (1480 B)
+MSS (Maximum Segment Size)	1460 byte	Dati HTTP massimi in un singolo pacchetto (1500 - 20 IP - 20 TCP)
+
+Come si incastrano i limiti (MTU e MSS):Esporta in Fogli
+Se la tua richiesta HTTP (o la risposta del server con l'HTML e le immagini) supera i 1460 byte (l'MSS), il livello TCP la taglia automaticamente in più "fette" (segmentazione), creando tanti frame consecutivi ciascuno entro i 1518 byte sul cavo.

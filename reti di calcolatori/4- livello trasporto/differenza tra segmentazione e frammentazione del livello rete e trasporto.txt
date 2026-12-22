@@ -1,0 +1,25 @@
+La segmentazione dei dati avviene a livello di trasporto (TCP), mentre la frammentazione avviene a livello di rete (IP) solo se strettamente necessaria, ma i due processi sono distinti e non dipendono dall'uso di TCP o UDP.
+Ecco come funziona la suddivisione lungo la pila protocollare:
+
+1. Segmentazione a Livello di Trasporto (TCP)
+
+• Cosa fa TCP: Riceve il flusso continuo di byte dall'applicazione e lo divide in blocchi gestibili chiamati segmenti TCP.
+• Come decide la dimensione: TCP negoziando con il destinatario stabilisce la MSS (Maximum Segment Size), calcolata in modo che, aggiungendo l'header TCP (20 byte) e l'header IP (20 byte), l'intero pacchetto non superi la MTU (Maximum Transmission Unit) del collegamento fisico (solitamente 1500 byte su Ethernet, portando a una MSS tipica di 1460 byte).
+• Ruolo dei numeri di sequenza: Ogni byte nel flusso viene numerato; l'header del segmento riporta il numero di sequenza del primo byte di quel segmento per consentire al destinatario di riordinarli o richiederne la ritrasmissione.
+
+2. Incapsulamento e Frammentazione a Livello di Rete (IP)
+
+• Pacchetti/Datagrammi IP: Ogni segmento TCP viene passato al livello di rete (IP), che gli aggiunge la propria intestazione creando un pacchetto IP (spesso chiamato anche datagramma IP). La commutazione a pacchetto (o a datagramma) a livello IP avviene quindi sempre, sia che sopra ci sia TCP sia che ci sia UDP.
+• Quando avviene la frammentazione IP: Il livello IP frammenta un pacchetto in pezzi più piccoli solo se il pacchetto supera la MTU di uno dei collegamenti intermedi lungo il percorso verso la destinazione.
+• Differenza tra TCP e UDP riguardo alla frammentazione:
+	• Con TCP: Si evita quasi sempre la frammentazione IP. Grazie alla MSS e al meccanismo Path MTU Discovery (PMTUD), TCP dimensiona già i segmenti all'origine affinché entrino nei frame senza dover essere spezzati dai router (spesso imposta anche il flag Don't Fragment nell'header IP).
+	• Con UDP: UDP non ha un flusso continuo né segmentazione interna: prende il singolo messaggio dall'applicazione e lo incapsula in un datagramma UDP. Se l'applicazione invia un messaggio molto grande (es. 4000 byte), UDP lo passa intero a IP, il quale deve frammentarlo in più pacchetti IP per farlo passare sulla rete.
+
+Riepilogo dei nomi e dei ruoli
+
+
+Livello	Protocollo	Unità dati (PDU)	Operazione sui dati
+Trasporto (L4)	TCP	Segmento	Segmentazione dello stream in base alla MSS
+Trasporto (L4)	UDP	Datagramma	Nessuna segmentazione (invia il blocco così com'è)
+Rete (L3)	IP	Pacchetto / Datagramma	Incapsulamento e eventuale Frammentazione (in base alla MTU)
+
