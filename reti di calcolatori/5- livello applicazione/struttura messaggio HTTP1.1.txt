@@ -1,0 +1,142 @@
+La struttura generica è:
+<METHOD> <REQUEST-TARGET> <VERSION>
+<Header>: <Value>
+<Header>: <Value>
+
+<BODY>
+
+I campi <Header>: <Value> rappresentano le intestazioni HTTP, ovvero informazioni aggiuntive che permettono al destinatario di interpretare e gestire correttamente il messaggio.
+- Header: nome dell'intestazione.
+- Value: valore associato all'intestazione.
+Non esiste un limite di due intestazioni. Nelle slide il professore ne rappresenta solamente due per illustrare la sintassi generale. Possono essercene molte, entro i limiti imposti dal software utilizzato.
+
+Ad esempio:
+GET /index.html HTTP/1.1
+Host: localhost
+User-Agent: ClientTest
+Accept: text/html
+Accept-Language: it
+Connection: close
+
+In questo caso abbiamo cinque intestazioni.
+Header	Value	Significato
+Host	localhost	Host di destinazione
+User-Agent	ClientTest	Identificativo del software client
+Accept	text/html	Tipo di contenuto accettato
+Accept-Language	it	Lingua preferita
+Connection	close	Richiesta di chiusura della connessione
+Non tutte le intestazioni sono obbligatorie. Alcune vengono inserite in funzione del metodo utilizzato, dei dati trasmessi e delle esigenze della comunicazione.
+
+L'intestazione Host, invece, è obbligatoria nelle richieste HTTP/1.1.
+2. Struttura logica del messaggio
+È importante distinguere le quattro componenti del messaggio.
++----------------------------------------+
+| POST /cgi-bin/search.cgi HTTP/1.1       | Request line
++----------------------------------------+
+| Host: ...                              |
+| Content-Type: ...                      | Headers
+| Content-Length: ...                    |
++----------------------------------------+
+|                                        | Riga vuota
++----------------------------------------+
+| Dati da trasmettere                    | Body
++----------------------------------------+
+
+Non devi inserire righe vuote tra le singole intestazioni.
+
+La riga vuota serve a comunicare al destinatario che la sezione delle intestazioni è terminata e che inizia l'eventuale body.
+3. Analizziamo il tuo tentativo
+Hai scritto:
+POST /ggi-bin/search.cgi HTTP/1.1
+
+Host: localhost
+
+Content-Type: application
+
+Content-Lenght: ...
+
+nome=mario
+
+level=admin
+
+Il ragionamento generale è corretto. Ci sono però alcuni dettagli da sistemare.
+3.1 Request line
+POST /cgi-bin/search.cgi HTTP/1.1
+
+A parte un errore di battitura (ggi anziché cgi), hai costruito correttamente la prima riga.
+3.2 Host
+Hai scritto:
+Host: localhost
+
+localhost identifica la macchina locale.
+
+Nell'esercizio ti ho specificato che il Web server si chiama nginx7, pertanto dovrai scrivere:
+Host: nginx7
+
+L'intestazione Host permette al Web server di identificare l'host virtuale al quale è destinata la richiesta.
+3.3 Content-Type
+Hai scritto:
+Content-Type: application
+
+Ti ricordi la struttura dei tipi MIME?
+tipo/sottotipo
+
+application rappresenta solamente il tipo, manca il sottotipo.
+
+Per trasmettere i parametri come quelli di un normale form HTML, utilizziamo:
+Content-Type: application/x-www-form-urlencoded
+
+Esistono naturalmente altri tipi, a seconda del contenuto che desideriamo trasmettere.
+Content-Type	Contenuto del body
+text/plain	Testo semplice
+application/json	Dati in formato JSON
+application/x-www-form-urlencoded	Parametri di un form codificati
+multipart/form-data	Form con eventuali file allegati
+application/octet-stream	Dati binari generici
+Il server, leggendo questa intestazione, comprende come deve interpretare i dati ricevuti nel body.
+3.4 Struttura del body
+Hai scritto:
+nome=mario
+
+level=admin
+
+Con la codifica application/x-www-form-urlencoded, i parametri vengono rappresentati secondo la seguente sintassi:
+parametro1=valore1&parametro2=valore2
+
+Il carattere & separa i parametri, mentre = separa il nome dal relativo valore.
+
+Nell'esercizio ti ho assegnato user e non nome, pertanto il body sarà:
+user=mario&level=admin
+
+4. Come si calcola Content-Length?
+Questa è una parte particolarmente importante per l'esame.
+
+L'intestazione Content-Length indica la dimensione del contenuto del body espressa in byte.
+
+Non comprende la dimensione delle intestazioni, della request line o della riga vuota che separa gli header dal body.
+
+Consideriamo un esempio differente da quello dell'esercizio:
+id=123&name=luigi
+
+Contiamo i byte:
+Elemento	Byte
+id	2
+=	1
+123	3
+&	1
+name	4
+=	1
+luigi	5
+Totale	17
+Essendo tutti caratteri ASCII, ogni carattere occupa un byte.
+
+Pertanto:
+Content-Length: 17
+
+La richiesta completa di questo esempio potrebbe essere:
+POST /test.cgi HTTP/1.1
+Host: nginx4
+Content-Type: application/x-www-form-urlencoded
+Content-Length: 17
+
+id=123&name=luigi

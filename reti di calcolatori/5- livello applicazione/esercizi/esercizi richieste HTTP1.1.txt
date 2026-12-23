@@ -1,0 +1,57 @@
+Esercizio 
+Prima di passare a un altro argomento, voglio verificare che tu abbia assimilato questi concetti.
+Il server nginx4 espone il programma /login.cgi.
+
+Si vogliono trasmettere i seguenti parametri:
+username = luca
+code = 1234
+
+Si richiede di:
+1. Scrivere la richiesta HTTP/1.1 utilizzando POST.
+2. Calcolare Content-Length.
+3. Scrivere la richiesta HTTP/1.1 utilizzando GET.
+4. Scrivere i due comandi curl equivalenti.
+5. Spiegare come il programma CGI riceve i parametri nei due casi.
+Questa volta prova a rispondere a tutti e cinque i punti senza consultare le spiegazioni precedenti.
+
+Soluzione
+
+1) e 2)
+POST /login.cgi HTTP/1.1
+Host: nginx4
+Content-Type: application/x-www-form-urlencoded
+Content-Length: 23
+
+username=luca&code=1234
+
+3)
+GET /login.cgi?username=luca&code=1234 HTTP/1.1
+Host: nginx4
+
+altre info non necessarie, sono già presente nell url+ query string
+
+4)
+comando curl equivalente per il metodo GET:
+curl 'http://nginx4/login.cgi?username=luca&code=1234'
+comando curl equivalente per il metodo POST:
+curl -d 'username=luca&code=1234' http://nginx4/login.cgi
+
+GET:
+curl 'URL?parametri'
+
+POST:
+curl -d 'parametri' URL
+
+5) Il programma CGI riceve i parametri come:
+metodo GET tramite query string , il web server li salva in una variabile d'ambiente QUERY_STRING che viene utilizzata dal programma esterno
+metodo POST, i dati si trovano nel body e sono disponibili al programma CGI tramite lo standard input (stdi)
+GET
+                         Variabile d'ambiente
+Client ---> Web server ----------------------> CGI
+                         QUERY_STRING
+
+
+POST
+                         Standard input
+Client ---> Web server ----------------------> CGI
+                         stdin

@@ -1,0 +1,39 @@
+Esercizio 1.2 – HTTP, GET, POST e CGI
+
+Il Web server nginx5 espone il programma CGI /cgi-bin/register.cgi.
+
+Si vogliono trasmettere al programma i seguenti parametri:
+name = marco
+age = 25
+city = parma
+
+Si richiede di:
+1. Metodo POST: scrivere il messaggio di richiesta HTTP/1.1 completo.
+2. Content-Length: calcolare la dimensione del body in byte, motivando il risultato.
+3. Metodo GET: scrivere il messaggio di richiesta HTTP/1.1 equivalente.
+4. Comandi curl: scrivere i due comandi equivalenti, rispettivamente per GET e POST.
+5. CGI: spiegare attraverso quali meccanismi il programma CGI riceve i parametri nei due casi.
+
+Soluzione
+
+1.
+POST /cgi-bin/register.cgi HTTP/1.1
+Host: nginx5
+Content-Type:application/x-www-form-urlencoded
+Content-Lenght:28
+
+name=marco&age=25&city=parma
+
+2. lunghezza del body è =23 perchè ogni carattere contenuto in esso equivale ad 1byte aggiungendo inoltre come carattere in più & per separare i vari attributi
+
+3.
+GET /cgi-bin/register.cgi?name=marco&age=25&city=parma HTTP/1.1
+Host: nginx5
+
+4.
+comando curl x metodo GET: curl 'http://nginx5/cgi-bin/register.cgi?name=marco&age=25&city=parma' 
+comando curl x metodo POST: curl -d 'name=marco&age=25&city=parma' http://nginx5/cgi-bin/register.cgi
+
+5.
+ricevimento parametri con metodo GET: il web server elabora la query string estrando i parametri dopo il ?, li salva ad una variabile di ambiente chiamata QUERY_STRING che viene passata al programma CGI.
+Nel metodo POST, il Web server rende disponibile il contenuto del body attraverso lo standard input (stdin) del programma CGI, che può conoscere la quantità di byte da leggere mediante la variabile d'ambiente CONTENT_LENGTH

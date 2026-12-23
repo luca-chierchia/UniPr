@@ -1,0 +1,38 @@
+Esercizio 1.3 – Simulazione in stile parziale
+
+Il Web server nginx8, in ascolto sulla porta TCP 8080, espone la pagina dinamica /test.cgi.
+
+Scrivere la richiesta HTTP/1.1 che mette in esecuzione il programma con metodo POST, trasmettendo i seguenti parametri:
+product = laptop
+quantity = 3
+price = 750
+
+Si richiede di:
+1. Scrivere la richiesta HTTP/1.1 completa.
+2. Calcolare la dimensione del body.
+3. Scrivere la richiesta HTTP/1.1 equivalente mediante GET.
+4. Scrivere i due comandi curl equivalenti.
+5. Indicare il valore della variabile d'ambiente QUERY_STRING nel caso di GET e il valore di CONTENT_LENGTH nel caso di POST.
+
+SOLUZIONE
+
+1.
+POST /test.cgi HTP/1.1
+Host:nginx8:8080
+Content-Type: application/x-www-form-urlformed
+Content-length:35
+
+product=laptop&quantity=3&price=750
+
+2. la dimensione del body è di 35byte , 1byte per ogni carattere contenuto nel body
+3.
+GET /test.cgi?product=laptop&quantity=3&price=750 HTTP/1.1
+Host:nginx8:8080
+
+4.
+comando curl metodo post: curl -d 'product=laptop&quantity=3&price=750' http://nginx8:8080/test.cgi
+comando curl metodo get: curl http://nginx8:8080/test.cgi?product=laptop&quantity=3&price=750
+
+5.
+Il valore della variabile QUERY_STRING = 'product=laptop&quantity=3&price=750'
+il valore di CONTENT_LENGHT = 35
