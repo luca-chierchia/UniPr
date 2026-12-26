@@ -1,0 +1,78 @@
+MIME (Multipurpose Internet Mail Extensions) permette di inviare file multimediali via email convertendo i dati binari (come immagini o video) in semplice testo ASCII tramite una codifica chiamata Base64 e separando le varie parti del messaggio con apposite intestazioni e "confini" (boundary).
+
+Perché serve MIME?
+
+Il protocollo email originale (SMTP) è stato progettato negli anni '80 per trasportare solo testo semplice a 7 bit (ASCII). Se provassi a incollare i byte grezzi di un'immagine JPEG o di un video MP4 direttamente nel corpo di una mail SMTP, i server di posta li corromperebbero o bloccherebbero l'invio perché incontrerebbero caratteri di controllo non validi.
+MIME risolve il problema con tre meccanismi chiave:
+1. Intestazioni descrittive (Content-Type): Dicono al client di posta (es. Gmail, Thunderbird) cosa sta ricevendo (text/plain, image/jpeg, video/mp4).
+2. Codifica di trasferimento (Content-Transfer-Encoding: base64): Trasforma qualsiasi file binario (sequenze di 0 e 1) in una lunga stringa composta solo da 64 caratteri ASCII sicuri (A-Z, a-z, 0-9, +, /).
+3. Messaggi multiparte (multipart/mixed): Permette di impacchettare testo, immagini e video dentro un'unica email, separandoli con una stringa delimitatrice chiamata boundary.
+
+Esempio pratico: com'è fatta davvero un'email con testo + immagine/video
+
+Sotto il cofano, il sorgente grezzo di un'email con allegati appare esattamente così:
+text
+From: mario@esempio.it
+To: lucia@esempio.it
+Subject: Ecco la foto e il video!
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="SEPARATORE_UNICO_12345"
+
+--SEPARATORE_UNICO_12345
+Content-Type: text/plain; charset="UTF-8"
+Content-Transfer-Encoding: 7bit
+
+Ciao Lucia, ti allego l'immagine e il breve video.
+
+--SEPARATORE_UNICO_12345
+Content-Type: image/jpeg; name="foto.jpg"
+Content-Disposition: attachment; filename="foto.jpg"
+Content-Transfer-Encoding: base64
+
+/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRof
+Hh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwh
+... (migliaia di righe di testo Base64 che rappresentano i pixel della foto) ...
+
+--SEPARATORE_UNICO_12345
+Content-Type: video/mp4; name="clip.mp4"
+Content-Disposition: attachment; filename="clip.mp4"
+Content-Transfer-Encoding: base64
+
+AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAAIZnJlZQAAAs1tZGF0AAACrgYF
+//+q3EXpvebZSLeWLNgg2SPu73gyNjQgLSBjb3JlIDE1NSByMjkwMSAxZDBmZjhhIC0gSC4y
+... (migliaia di righe di testo Base64 che rappresentano i frame del video) ...
+
+--SEPARATORE_UNICO_12345--
+Usa il codice con cautela.
+
+Cosa succede passo dopo passo
+
+• All'invio: Il tuo client email prende foto.jpg e clip.mp4, li converte in testo Base64 (aumentandone le dimensioni di circa il 33% rispetto al file originale) e li incolla tra i delimitatori --SEPARATORE_UNICO_12345 (il doppio trattino alla fine -- indica che il messaggio è finito).
+• Alla ricezione: Il client del destinatario legge Content-Type: video/mp4 e Content-Transfer-Encoding: base64, fa l'operazione inversa (decodifica il Base64 nei byte binari originali) e ti mostra l'allegato pronto da aprire o scaricare.
+(Nota pratica: poiché Base64 aumenta il peso del 33% e molti server SMTP hanno un limite di 20–25 MB per email, i video lunghi vengono solitamente caricati su cloud e inviati come link anziché allegati direttamente via MIME).
+
+ Poiché 2⁶ = 64, ogni gruppo di 6 bit del file binario originale viene mappato esattamente su uno dei 64 simboli ASCII sicuri dell'alfabeto Base64.
+
+Come avviene la conversione nei dettagli (e perché il peso aumenta del 33%)
+
+I computer ragionano in byte (gruppi da 8 bit), mentre Base64 ragiona in blocchi da 6 bit. Per far combaciare le due cose senza perdere bit per strada, l'algoritmo prende 3 byte alla volta (3 × 8 = 24 bit) e li divide in 4 blocchi da 6 bit (4 × 6 = 24 bit):
+• Input originale: 3 byte (24 bit totali)
+• Output Base64: 4 caratteri ASCII (sempre 24 bit informativi, ma occupano 4 byte di testo)
+Da qui nasce l'aumento di dimensione del 33,3% (\(\frac{4 - 3}{3} = \frac{1}{3} \approx 33,3\%\)): ogni 3 byte di immagine o video diventano 4 byte di testo.
+
+Esempio concreto: convertire la parola "Man"
+
+Prendiamo 3 caratteri ASCII (M, a, n), che corrispondono a 3 byte:
+1. Valori ASCII in binario (3 blocchi da 8 bit):
+	• M (77) → 01001101
+	• a (97) → 01100001
+	• n (110) → 01101110
+2. Raggruppamento in 4 blocchi da 6 bit:
+010011 | 010110 | 000101 | 101110
+3. Conversione in decimale e ricerca nella tabella Base64 (A–Z = 0–25, a–z = 26–51, 0–9 = 52–61, + = 62, / = 63):
+	• 010011 = 19 → T
+	• 010110 = 22 → W
+	• 000101 = 5 → F
+	• 101110 = 46 → u
+Risultato: i 3 byte "Man" diventano i 4 caratteri Base64 "TWFu".
+(E se alla fine del file avanzano solo 1 o 2 byte invece di 3? Si aggiungono zeri per completare il blocco da 6 bit e si inseriscono uno o due caratteri = di riempimento — chiamati padding — alla fine della stringa).
