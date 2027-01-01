@@ -1,0 +1,78 @@
+DNS - 5c-dns.pdf
+--------------------------------------------------
+- Risoluzione iterativa e ricorsiva.
+- Funzionamento del comando dig +trace.
+- Gerarchia dei server DNS.
+- Resource Record: A, AAAA, NS, MX, CNAME, PTR, SOA.
+- Sezioni DNS: Question, Answer, Authority, Additional.
+- Associazione tra server interrogato, sezione DNS
+  e Resource Record restituiti.
+  
+ Spiegazione dei seguenti argomenti, che risultano non compresi dagli esercizi sugli appelli della seconda parte dei parziali.
+ 
+ 
+1. Gerarchia dei server DNS
+
+Il DNS è organizzato come un albero rovesciato dove ogni livello delega la gestione al livello sottostante, partendo dal punto finale invisibile (.) presente alla fine di ogni dominio (FQDN, es. www.esempio.it.):
+1. Root Server (.): sono i server alla radice dell'albero (13 cluster logici identificati da a.root-servers.net a m.root-servers.net). Non conoscono gli IP dei singoli siti, ma sanno chi gestisce ogni estensione di primo livello.
+2. TLD Server (Top-Level Domain): gestiscono le estensioni (es. .it, .com, .org). Sanno quali sono i server autoritativi registrati per ciascun dominio sotto la loro estensione.
+3. Authoritative Name Server (Server Autoritativi): sono i server che detengono i file di zona originali del singolo dominio (es. esempio.it) e conoscono la risposta definitiva (l'indirizzo IP reale).
+(A questi si affianca il Recursive Resolver, spesso fornito dall'ISP o da servizi come 1.1.1.1 / 8.8.8.8, che fa il lavoro sporco per conto del tuo PC).
+
+2. Risoluzione ricorsiva e iterativa
+
+Quando il tuo browser cerca un sito, intervengono due modalità diverse di interrogazione:
+• Risoluzione Ricorsiva (Client → Recursive Resolver):
+Il tuo PC (stub resolver) invia una sola richiesta al Resolver dicendo: "Trovami l'IP di www.esempio.it e non tornare finché non hai la risposta definitiva (o un errore)". Il Resolver si fa carico dell'intera ricerca.
+• Risoluzione Iterativa (Recursive Resolver → Root / TLD / Autoritativo):
+Il Resolver interroga un server alla volta. Ogni server interrogato, se non ha la risposta finale, non fa la ricerca al posto del Resolver ma gli risponde con un referral ("riferimento"): "Non lo so, prova a chiedere a quest'altro server più in basso nella gerarchia".
+Mostra codice
+Scarica SVG del diagramma
+
+3. Funzionamento del comando dig +trace
+
+Normalmente dig www.esempio.it fa una query ricorsiva al tuo resolver (che potrebbe restituire subito un dato salvato in cache).
+Aggiungendo +trace, dig bypassa la cache del resolver e simula in prima persona una risoluzione iterativa completa partendo da zero:
+1. Chiede al resolver locale solo la lista dei Root Server (.).
+2. Interroga direttamente un Root Server per www.esempio.it, ricevendo i server TLD (.it).
+3. Interroga direttamente un TLD Server .it, ricevendo i Name Server Autoritativi di esempio.it.
+4. Interroga direttamente il Server Autoritativo, mostrando la risposta finale (record A o AAAA).
+
+4. Resource Record (RR) principali
+
+I dati memorizzati nei server DNS sono salvati sotto forma di Resource Record (RR). I tipi fondamentali sono:
+
+Tipo	Significato	Cosa mappa / A cosa serve	Esempio pratico
+A	Address	Nome di dominio → Indirizzo IPv4 (32 bit)	www.esempio.it → 93.184.216.34
+AAAA	Quad-A	Nome di dominio → Indirizzo IPv6 (128 bit)	www.esempio.it → 2606:2800:220:1:...
+NS	Name Server	Dominio → Server DNS autoritativo per quella zona	esempio.it → ns1.provider.it
+MX	Mail Exchange	Dominio → Server di posta che riceve le email (con priorità)	esempio.it → 10 mail.esempio.it
+CNAME	Canonical Name	Alias → Altro nome di dominio (non punta mai a un IP)	blog.esempio.it → www.esempio.it
+PTR	Pointer	Indirizzo IP → Nome di dominio (risoluzione inversa, zona in-addr.arpa)	34.216.184.93.in-addr.arpa → www.esempio.it
+SOA	Start of Authority	Metadati amministrativi della zona (server primario, email admin, numero seriale, timer di refresh/expire)	esempio.it → ns1.provider.it admin.esempio.it 2027010101 ...
+
+4. Resource Record (RR) principaliEsporta in Fogli
+
+5. Sezioni di un pacchetto/risposta DNS
+
+Ogni messaggio DNS (visibile chiaramente nell'output di dig) è diviso in 4 sezioni:
+1. QUESTION SECTION: riporta la domanda inviata (nome richiesto, classe IN per Internet e tipo di record, es. www.esempio.it. IN A).
+2. ANSWER SECTION: contiene la risposta diretta e autoritativa alla domanda (presente solo quando la risoluzione è completata).
+3. AUTHORITY SECTION: indica chi ha l'autorità sul dominio o sulla sottorete richiesta (elenca i record NS per delegare al livello successivo, oppure il record SOA in caso di risposta negativa NXDOMAIN).
+4. ADDITIONAL SECTION: fornisce informazioni extra utili a evitare ulteriori query (i cosiddetti Glue Record, cioè gli indirizzi A e AAAA dei server elencati nella sezione Authority o Answer).
+
+6. Associazione tra server interrogato, sezione DNS e Resource Record
+
+Questo è il punto chiave per leggere qualsiasi pacchetto o output dig durante una risoluzione iterativa: a seconda di chi interroghi, i record si spostano di sezione.
+
+Server interrogato	Cosa succede	Sezione ANSWER	Sezione AUTHORITY	Sezione ADDITIONAL
+Root Server (.)	Non conosce il dominio, delega al TLD	(Vuota)	Record NS del TLD (es. .it)	Record A / AAAA dei server TLD (Glue Record)
+TLD Server (es. .it)	Non conosce l'host, delega all'Autoritativo	(Vuota)	Record NS del dominio (es. esempio.it)	Record A / AAAA dei Name Server del dominio (Glue Record)
+Authoritative Server (Risposta positiva)	Conosce l'host e risponde	Record richiesto (es. A, AAAA, MX, CNAME)	(Opzionale) Record NS della zona	(Opzionale) Record A / AAAA dei server in Answer o Authority
+Authoritative Server (Dominio inesistente: NXDOMAIN)	Certifica che il record non esiste	(Vuota)	Record SOA della zona (indica il TTL della risposta negativa)	(Vuota)
+
+6. Associazione tra server interrogato, sezione DNS e Resource RecordEsporta in Fogli
+
+Perché esiste la sezione Additional (Glue Record)?
+
+Immagina che il TLD .it ti risponda nella sezione Authority: "Per esempio.it chiedi a ns1.esempio.it". Senza l'IP di ns1.esempio.it finiresti in un vicolo cieco (per sapere l'IP di ns1.esempio.it dovresti chiedere a ns1.esempio.it!). Per evitare questo ciclo infinito, il server inserisce già l'indirizzo A/AAAA di ns1.esempio.it nella sezione Additional.
